@@ -1,0 +1,47 @@
+.chart-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.chart-panel h3 {
+    text-align: center;
+    font-family: 'Space Grotesk';
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+.chart-panel p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 20px;
+}
+canvas {
+    background: white;
+    border-radius: 8px;
+}
+
+select {
+    background-color: #ffffff;
+    border: 2px solid #00bfa6;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    color: #333;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%2300bfa6' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 20px;
+    cursor: pointer;
+  }
+  
+  select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #00bfa6;
+  }
+  

@@ -1,0 +1,178 @@
+.welcome-container {
+    text-align: center;
+    padding: 20px 30px;
+}
+
+.welcome-container h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.welcome-container p {
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    color: #00B5AD;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 30px;
+    justify-items: center;
+    padding: 20px;
+}
+
+
+.option-card {
+    display: block;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    color: #333;
+    width: 100%;
+    max-width: 300px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 290px; /* aumentamos altura */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.option-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.option-card h2 {
+    margin: 10px 0;
+    font-size: 1.4rem;
+}
+
+.card-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items:center;
+    height: 100%;
+    justify-content:center;
+}
+
+.card-content img {
+    width: 170px;   /* AUMENTAMOS tamaño */
+    height: auto;
+    margin-top: 5px;
+    border-radius: 5px;
+}
+
+.lifestyle-panel {
+    background-color: #00bfbf; /* turquesa */
+    padding: 40px;
+    border-radius: 12px;
+    color: white;
+    margin-top: 30px;
+    text-align: center;
+}
+
+.lifestyle-panel h2 {
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+.lifestyle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    justify-items: center;
+}
+
+.lifestyle-card {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+}
+
+.lifestyle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.card-text {
+    flex: 1;
+    padding-right: 20px;
+    min-width: 0; 
+}
+
+
+.card-text h3 {
+    margin: 0 0 5px 0;
+    color: #fff;
+}
+
+.card-text p {
+    font-size: 0.95rem;
+    color: #e0f7f7;
+}
+
+.card-icon {
+    flex-shrink: 0;
+    width: 45%;  
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+
+.card-icon img {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.promo-panel {
+    background-color: #333; /* gris oscuro */
+    padding: 40px;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    margin-top: 30px;
+}
+
+.promo-panel h2 {
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+.promo-banner {
+    width: 100%;
+    max-width: none; /* 👈 cancela cualquier restricción de ancho */
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    position: relative;
+    height: 250px;
+}
+
+.promo-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 1s ease;
+}
+
+
+
+

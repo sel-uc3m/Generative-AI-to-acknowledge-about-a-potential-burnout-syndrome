@@ -1,0 +1,101 @@
+table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+  }
+
+  th{
+    background-color: #f2f2f2 !important;
+    font-weight: bold !important;
+  }
+
+  #myResultsTable tr > td:first-child {
+    font-weight: bold;
+    text-align: center;
+    background-color: #f9f9f9;
+  }
+
+  .low {
+    background-color: #d9ead3 !important;
+  }
+
+  .average {
+    background-color: #fff2cc !important;
+  }
+
+  .high {
+    background-color: #f8cbad !important;
+  }
+
+  .very-high {
+    background-color: #ea9999 !important;
+  }
+
+  .chat-message {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    animation: revealText 0.5s linear;
+}
+
+@keyframes revealText {
+    0% {
+        width: 0;
+    }
+}
+
+textarea {
+  width: 100%;
+  height: 200px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  background-color: #4CAF50;
+  color: #fff;
+  border-radius: 4px;
+  border: none;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #45a049;
+}
+
+.button:focus {
+  outline: none;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+}
+
+.paragraph {
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #333;
+  text-align: justify;
+}
+
+.chat-container {
+    height: auto;
+    min-height: 240px;
+    max-height: 500px;
+    overflow-y: auto;
+    transition: height 0.3s ease; /* Animación suave */
+}
