@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific runtime & database artifacts
+*.sqlite
+*.db
+*.swp
+app/database.sqlite
+scripts/eval_results/.llm_cache/
+
