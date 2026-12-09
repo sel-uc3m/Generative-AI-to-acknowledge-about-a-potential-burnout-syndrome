@@ -1,0 +1,33 @@
+<table id="emails-table">
+    <thead>
+      <tr>
+        <th>{{ _('update_employee.email') }}</th>
+        <th>{{ _('update_employee.name') }}</th>
+        <th>{{ _('update_employee.rol') }}</th>
+        <th>{{ _('update_employee.gender') }}</th>
+        <th>{{ _('update_employee.doctor_employee') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for employee in employee_list%}
+      <tr>
+        <td>{{employee.email}}</td>
+        <td>{{employee.name}}</td>
+        <td>{{employee.role}}</td>
+        <td>{{employee.gender}}</td>
+        {% if employee.is_doctor%}
+            <td>{{ _('update_employee.doctor') }} <button class="delete-btn" onclick="onDeleteClick('{{employee.id}}')">{{ _('update_employee.erase') }}</button></td>
+        {% else %}
+            <td>{{ _('update_employee.employee') }} <button class="delete-btn"  onclick="onDeleteClick('{{employee.id}}')">{{ _('update_employee.erase') }}</button></td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+      <tr>
+        <td><input id="email" name="email" type="text" class="textInput" placeholder="{{ _('update_employee.email') }}"></td>
+        <td><input id="name" name="name" type="text" class="textInput" placeholder="{{ _('update_employee.name') }}"></td>
+        <td><input id="role" name="role" type="text" class="textInput" placeholder="{{ _('update_employee.rol') }}"></td>
+        <td><input id="gender" name="gender" type="text" class="textInput" placeholder="{{ _('update_employee.gender') }}"></td>
+        <td><input id="is_doctor" name="is_doctor" type="text" class="textInput" placeholder="{{ _('update_employee.doctor_employee') }}"></td>
+      </tr>
+    </tbody>
+  </table>

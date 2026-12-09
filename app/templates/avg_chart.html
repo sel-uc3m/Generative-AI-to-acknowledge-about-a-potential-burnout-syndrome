@@ -1,0 +1,85 @@
+<canvas id="avgChart" class="rounded p-2" style="background-color: white;" width="300" height="100"></canvas>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var info_dict = JSON.parse('{{ avg_data|tojson|safe }}');
+    
+    var categories = Object.keys(info_dict);
+    var scoreLabelKeys = ["bajo", "normal", "alto", "muy_alto"];
+    var scoreLabelMap = {
+        "bajo": "{{ _('results.levels.low') }}",
+        "normal": "{{ _('results.levels.normal') }}",
+        "alto": "{{ _('results.levels.high') }}",
+        "muy_alto": "{{ _('results.levels.very_high') }}"
+    };
+    var categoryLabelMap = {
+        "agotamiento": "{{ _('scores.burnout') }}",
+        "deterioro_cognitivo": "{{ _('scores.cognitive_deterioration') }}",
+        "deterioro_emocional": "{{ _('scores.emotional_deterioration') }}",
+        "distancia_mental": "{{ _('scores.mental_distance') }}",
+        "puntuacion_total": "{{ _('scores.total') }}",
+        "sintomas_secundarios": "{{ _('scores.secondary_symptoms') }}"
+    };
+
+    var datasets = [];
+    for (var i = 0; i < scoreLabelKeys.length; i++) {
+        var data = [];
+        for (var j = 0; j < categories.length; j++) {
+            data.push(info_dict[categories[j]][scoreLabelKeys[i]]);
+        }
+
+        var dataset = {
+            label: scoreLabelMap[scoreLabelKeys[i]] || scoreLabelKeys[i],
+            data: data,
+            backgroundColor: getBackgroundColor(i),
+            borderColor: getBackgroundColor(i), // mismo color que background
+            borderWidth: 0,
+        };
+
+        datasets.push(dataset);
+    }
+
+    var ctx2 = document.getElementById('avgChart').getContext('2d');
+    var avgChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: categories.map(function(category) {
+                return categoryLabelMap[category] || category;
+            }),
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#666',
+                        font: { family: 'Space Grotesk' }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#333',
+                    titleColor: '#fff',
+                    bodyColor: '#eee'
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#666', font: { family: 'Space Grotesk' } }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0, color: '#666', font: { family: 'Space Grotesk' } },
+                    grid: { color: '#ddd' }
+                }
+            }
+        }
+    });
+});
+
+function getBackgroundColor(index) {
+    var colors = ["#89f03c", "#27b302", "#FFC107", "#b33202"];
+    return colors[index % colors.length];
+}
+</script>

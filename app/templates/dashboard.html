@@ -1,0 +1,65 @@
+{% extends 'nav.html' %}
+
+{% block headers %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js')}}" defer></script>
+{% endblock %}
+
+{% block title %}
+    <h3 class="mx-auto mt-4 text-center">
+        {{ _('greetings.welcome') }}:
+        <br>
+        <strong>{{user.username}}</strong>
+    </h3>
+{% endblock %}
+{% block content %}
+
+<h2>{{ _('dashboard.average') }}</h2>
+
+{% include 'avg_chart.html' %}
+
+<hr class="my-3">
+
+<h2>{{ _('dashboard.answers') }}</h2>
+
+<label for="question-select" class="d-none"></label>
+<select id="question-select" name="question-select" class="postbtn">
+    <option value="All">{{ _('dashboard.all') }}</option>
+    {% for question in list_questions %}
+        <option value="{{question}}">{{question}}</option>
+    {% endfor %}
+</select>
+
+<label for="last-submit-select" class="d-none"></label>
+<select id="last-submit-select" name="last-submit-select" class="postbtn">
+    <option value="all-submissions" selected="selected">{{ _('my_results.all') }}</option>
+    <option value="last-one">{{ _('my_results.latest', count='') }}</option>
+    <option value="last-tow">{{ _('my_results.latest', count=2) }}</option>
+    <option value="last-three">{{ _('my_results.latest', count=3) }}</option>
+    <option value="last-four">{{ _('my_results.latest', count=4) }}</option>
+    <option value="last-five">{{ _('my_results.latest', count=5) }}</option>
+    <option value="last-six">{{ _('my_results.latest', count=6) }}</option>
+    <option value="last-seven">{{ _('my_results.latest', count=7) }}</option>
+    <option value="last-eight">{{ _('my_results.latest', count=8) }}</option>
+    <option value="last-nine">{{ _('my_results.latest', count=9) }}</option>
+</select>
+
+<label for="role-select" class="d-none"></label>
+<select id="role-select" name="role-select" class="postbtn">
+    <option value="all-roles" selected="selected">{{ _('my_roles.all') }}</option>
+    {% for role in roles %}
+        <option value="{{role}}">{{role}}</option>
+    {% endfor %}
+</select>
+
+<label for="gender-select" class="d-none"></label>
+<select id="gender-select" name="gender-select" class="postbtn">
+    <option value="all-genders" selected="selected">{{ _('genders.all') }}</option>
+    <option value="Male">{{ _('genders.male') }}</option>
+    <option value="Female">{{ _('genders.female') }}</option>
+</select>
+
+<div id="my-data">
+    {% include 'bar_chart.html' %}
+</div>
+{% endblock %}

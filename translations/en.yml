@@ -1,0 +1,240 @@
+# Traducción completa basada en translations/es.yml
+
+greetings:
+  welcome: "Welcome"
+  name: "Name"
+  email: "Email"
+  password: "Password"
+
+update_employee:
+  employee: "Employee"
+  doctor: "Doctor"
+  email: "Employee Email"
+  name: "Employee Name"
+  rol: "Role"
+  gender: "Gender"
+  doctor_employee: "Doctor/Employee"
+  erase: "Erase"
+
+menu:
+  dashboard: "Dashboard"
+  list_of_employees: "List of Employees"
+  employees_info: "Employee Information"
+  questionarie: "Questionnaire"
+  my_profile: "My Profile"
+  my_results: "My Results"
+  logout: "Logout"
+  login: "Login"
+
+employee_home:
+  fast_access: "Here you can quickly access the main features."
+  my_company: "My Company"
+  do_questionarie: "Take Questionnaire"
+  see_my_dashboard: "View My Dashboard"
+  modify_my_profile: "Modify My Profile"
+  tips_for_your_well_being: "Tips for your well-being"
+  hydrate_yourself: "Stay hydrated"
+
+my_roles:
+  all: "All roles"
+
+footer:
+  privacy_policy: "Privacy Policy"
+  support: "Support"
+
+corporate:
+  employee_email: "Employee Email"
+  employee_name: "Employee Name"
+  rol: "Role"
+  gender: "Gender"
+  doctor_employee: "Doctor/Employee"
+  erase: "Erase"
+  add: "Add"
+
+form:
+  email: "Email"
+  name: "Name"
+  rol: "Role"
+  gender: "Gender"
+  doctor_employee: "Doctor/Employee"
+
+charts:
+  low: "Low"
+  normal: "Normal"
+  high: "High"
+  very_high: "Very High"
+
+dashboard:
+  answers: "Answers"
+  all: "All"
+  average: "Average"
+  avg_well_being_indicators: "These values show the averages of your well-being indicators."
+  my_answers: "My Answers"
+  graph_frequency_of_answers: "This graph shows the frequency of your answers over time."
+
+my_results:
+  all: "All results"
+  latest: "Latest {count} results"
+
+genders:
+  all: "All genders"
+  male: "Male"
+  female: "Female"
+
+# Scores and metrics
+scores:
+  total: "Total Score"
+  burnout: "Burnout"
+  mental_distance: "Mental Distance"
+  emotional_deterioration: "Emotional Deterioration"
+  cognitive_deterioration: "Cognitive Deterioration"
+  secondary_symptoms: "Secondary Symptoms"
+
+# Authentication
+auth:
+  email_placeholder: "Enter your email"
+  password_placeholder: "Enter your password"
+  login: "Login"
+  no_account: "Don't have an account?"
+  register: "Sign Up"
+  email_label: "Email"
+  save: "Save"
+
+# Permissions and privacy
+permissions:
+  doctor_access: "Do you want to give the doctor access to your information?"
+
+# Navigation and menu
+nav:
+  dashboard: "Dashboard"
+  questionnaire: "Questionnaire"
+  time_remaining: "Time Remaining"
+  sign_up: "Sign Up"
+  access_here: "Access here"
+  you_already_have_an_account: "You already have an account?"
+
+# Results
+results:
+  title: "My Results"
+  category: "Category"
+  consulting_with_wellsynq: "Consulting with WellSynq..."
+  chat_with_wellsynq: "Chat with WellSynq:"
+  ask_wellsynq: "Ask WellSynq:"
+  type_your_message: "Type your message..."
+  cannot_contact_with_server: "Cannot contact the server..."
+  send: "Send"
+  unexpected_error: "Unexpected error."
+  you_label: "You"
+  assistant_label: "WellSynq"
+  levels:
+    low: "Low"
+    normal: "Normal"
+    high: "High"
+    very_high: "Very High"
+
+profile:
+  username_label: "Username"
+  username_placeholder: "Name"
+
+# Questionnaire - Response options
+questionnaire:
+  only_answer_once_per_week: "You can only answer one questionnaire per week!"
+  short: "Short Questionnaire"
+  long: "Long Questionnaire"
+  finish: "Finish"
+  thank_you_for_answering: "Thank you for answering. Your responses have been saved successfully"
+  responses:
+    never: "Never"
+    rarely: "Rarely"
+    sometimes: "Sometimes"
+    often: "Often"
+    always: "Always"
+  submitted: "Questionnaire submitted!"
+  generating_diagnosis: "Generating diagnosis..."
+  loading: "Loading..."
+  answers_saved: "Your answers have been saved successfully."
+  error_processing: "There was an error processing the data. Please try again later."
+  network_error: "The network response was not ok"
+  get_recommendations: "Get recommendations"
+  loading_recommendations: "Loading recommendations..."
+  recommendations_title: "Personalized recommendations"
+  error_recommendations: "Could not load recommendations. Please try again."
+  export_pdf: "Export to PDF"
+  exporting_pdf: "Generating PDF..."
+  pdf_file_name: "Diagnosis"
+  error_export_pdf: "Could not generate the PDF. Please try again."
+
+doctor_employees:
+  see_information: "View Information"
+  avg_answers: "Average Answers"
+  answers: "Answers"
+  everything: "Everything"
+  last_x_minutes: "Last {count} minutes"
+  last_hour: "Last hour"
+  last_x_hours: "Last {count} hours"
+  last_x_days: "Last {count} days"
+  last_week: "Last week"
+  last_month: "Last month"
+
+questions:
+  categories:
+    burnout: "Exhaustion"
+    mental_distance: "Mental Distance"
+    emotional_deterioration: "Emotional Deterioration"
+    cognitive_deterioration: "Cognitive Deterioration"
+    psychological_distress: "Psychological distress"
+    psychosomatic_complaints: "Psychosomatic complaints"
+  short:
+    q_1: "At work, I feel mentally exhausted."
+    q_2: "At the end of the workday, I find it difficult to regain my energy."
+    q_3: "I feel physically exhausted at work."
+    q_4: "I struggle to find enthusiasm in my work."
+    q_5: "I feel a strong aversion to my work."
+    q_6: "I am cynical about what my work means to others."
+    q_7: "I have trouble staying focused on my work."
+    q_8: "When I am working, I have difficulty concentrating."
+    q_9: "I make mistakes at work because my mind is on other things."
+    q_10: "At work, I feel unable to control my emotions."
+    q_11: "I don't recognize myself in the way I react at work."
+    q_12: "I can overreact without meaning to."
+  long:
+    q_1: "At work, I feel mentally exhausted."
+    q_2: "Everything I do at work requires a great deal of effort."
+    q_3: "After a day at work, I find it hard to recover my energy."
+    q_4: "At work, I feel physically exhausted."
+    q_5: "When I get up in the morning, I lack the energy to start a new day at work."
+    q_6: "I want to be active at work, but somehow I am unable to manage."
+    q_7: "When I exert myself at work, I quickly get tired."
+    q_8: "At the end of my working day, I feel mentally exhausted and drained."
+    q_9: "I struggle to find any enthusiasm for my work."
+    q_10: "At work, I do not think much about what I am doing and I function on autopilot."
+    q_11: "I feel a strong aversion towards my job."
+    q_12: "I feel indifferent about my job."
+    q_13: "I’m cynical about what my work means to others."
+    q_14: "At work, I have trouble staying focused."
+    q_15: "At work I struggle to think clearly."
+    q_16: "I’m forgetful and distracted at work."
+    q_17: "When I’m working, I have trouble concentrating."
+    q_18: "I make mistakes in my work because I have my mind on other things."
+    q_19: "At work, I feel unable to control my emotions."
+    q_20: "I do not recognize myself in the way I react emotionally at work."
+    q_21: "During my work I become irritable when things don’t go my way."
+    q_22: "I get upset or sad at work without knowing why."
+    q_23: "At work I may overreact unintentionally."
+    q_24: "I have trouble falling or staying asleep."
+    q_25: "I tend to worry."
+    q_26: "I feel tense and stressed."
+    q_27: "I feel anxious and/or suffer from panic attacks."
+    q_28: "Noise and crowds disturb me."
+    q_29: "I suffer palpitations or chest pain."
+    q_30: "I suffer stomach and/or intestinal complaints."
+    q_31: "I suffer headaches."
+    q_32: "I suffer muscle pain, for example in the neck, shoulder or back."
+    q_33: "I often get sick."
+
+messages:
+  no_message: "No messages"
+
+common:
+  loading: "Loading..."
+  error: "Error"

@@ -1,0 +1,112 @@
+{% extends 'nav.html' %}
+
+{% block headers %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/card.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css')}}" />
+    <script>
+      window.TRANSLATIONS = {
+        submitted: "{{ _('questionnaire.submitted') }}",
+        generating_diagnosis: "{{ _('questionnaire.generating_diagnosis') }}",
+        loading: "{{ _('common.loading') }}",
+        answers_saved: "{{ _('questionnaire.answers_saved') }}",
+        error_title: "{{ _('common.error') }}",
+        error_processing: "{{ _('questionnaire.error_processing') }}",
+        network_error: "{{ _('questionnaire.network_error') }}",
+        get_recommendations: "{{ _('questionnaire.get_recommendations') }}",
+        loading_recommendations: "{{ _('questionnaire.loading_recommendations') }}",
+        recommendations_title: "{{ _('questionnaire.recommendations_title') }}",
+        error_recommendations: "{{ _('questionnaire.error_recommendations') }}",
+        export_pdf: "{{ _('questionnaire.export_pdf') }}",
+        exporting_pdf: "{{ _('questionnaire.exporting_pdf') }}",
+        pdf_file_name: "{{ _('questionnaire.pdf_file_name') }}",
+        error_export_pdf: "{{ _('questionnaire.error_export_pdf') }}"
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/pdf_export.js', v=config.get('STATIC_VERSION', '1')) }}"></script>
+    <script src="{{ url_for('static', filename='js/cuestionario.js', v=config.get('STATIC_VERSION', '1')) }}"></script>
+{% endblock %}
+
+{% block content %}
+
+{% if submited %}
+    <h1 class="text-center" style="color: brown;">{{ _('questionnaire.only_answer_once_per_week') }}</h1>
+{% endif %}
+<div class="d-flex flex-row justify-content-end mb-5">
+    <a href="{{url_for('cuestionario')}}?questionarie=short" target="_self" class="btn btn-primary text-decoration-none mx-2">{{ _('questionnaire.short') }}</a>
+    <a href="{{url_for('cuestionario')}}?questionarie=long" target="_self" class="btn btn-danger text-decoration-none mx-2">{{ _('questionnaire.long') }}</a>
+</div>
+<table id="myTable">
+  <thead class="header-cuestionario">
+    <tr>
+      <th></th>
+      <th>{{ _('questionnaire.responses.never') }}</th>
+      <th>{{ _('questionnaire.responses.rarely') }}</th>
+      <th>{{ _('questionnaire.responses.sometimes') }}</th>
+      <th>{{ _('questionnaire.responses.often') }}</th>
+      <th>{{ _('questionnaire.responses.always') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <div class="blog-container rounded">
+      {% set categories_list = [] %}
+    
+      {% for question in questions %}
+        {% if question.category not in categories_list %}
+          <tr class="categoria-row">
+            <td colspan="{{ 1 + choices|length }}">{{ _(question.category_lang_key) }}</td>
+          </tr>
+        {% endif %}
+    
+        <tr>
+          <td class="pregunta">
+            {{ _(question.lang_key) }}
+          </td>
+          {% for choice in choices %}
+              <td>
+                <div class="form-group col-12 text-center">
+                    <label class="checkbox">
+                      <input id="{{choice.id}}" type="radio" name="q{{question.id}}" value="{{choice}}" {{ 'disabled' if submited else '' }}>
+                      <span class="checkbox-icon"></span>
+                      <div class="content">&nbsp;</div>
+                    </label>
+                </div>
+              </td>
+          {% endfor %}
+        </tr>
+
+        {% set _ = categories_list.append(question.category) %}
+      {% endfor %}
+    </div>
+  </tbody>
+</table>
+<br>
+{% if not submited %}
+    <button id="submitBTN" class="postbtn">{{ _('questionnaire.finish') }}</button> 
+{% endif %}
+
+<div id="submitMessageModal" class="modal">
+  <div class="modal-content">
+    <span id="closeMessageModal" class="close">&times;</span>
+      {{ _('questionnaire.thank_you_for_answering') }}
+      <br><br>
+    
+      {% with messages = get_flashed_messages(with_categories=true)%}
+      {% if messages %}
+        {%  for category, message in messages%}
+        {% if category == 'error' %}
+          <div class="error"  >
+            {{ message }}
+          </div>
+          {% else %}
+          <div class="success" >
+            {{ message }}
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+  </div>
+</div>
+{% endblock%}

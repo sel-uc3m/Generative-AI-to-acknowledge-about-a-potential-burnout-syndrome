@@ -10,6 +10,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from scripts.tools.constants import (
     EXPECTED_CATEGORIES_BY_LANGUAGE,
+    EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE,
     JUDGE_RESULTS_SUBDIR,
     LLM_JUDGE_API_KEY,
     LLM_JUDGE_BASE_URL,
@@ -27,9 +28,17 @@ from scripts.tools.json_utils import (
 )
 
 
-def extract_ground_truth(bat_context: dict, language: str, task: str = "diagnosis") -> dict[str, dict]:
+def extract_ground_truth(
+    bat_context: dict,
+    language: str,
+    task: str = "diagnosis",
+    questionnaire: str = "long",
+) -> dict[str, dict]:
     """Extract BAT ground-truth labels and scores expected by the judge prompts."""
-    categories = EXPECTED_CATEGORIES_BY_LANGUAGE.get(language, EXPECTED_CATEGORIES_BY_LANGUAGE["es"])
+    q_map = EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE.get(
+        questionnaire, EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE["long"]
+    )
+    categories = q_map.get(language, q_map["es"])
     ground_truth = {}
     for category in categories:
         level_map = bat_context.get(category)
@@ -346,7 +355,13 @@ def main() -> None:
             return
 
         language, bat_context, diagnosis_html = validate_record_for_evaluation(record, record_id)
-        ground_truth = extract_ground_truth(bat_context=bat_context, language=language, task=parsed_args.task)
+        questionnaire = record.get("questionnaire", "long")
+        ground_truth = extract_ground_truth(
+            bat_context=bat_context,
+            language=language,
+            task=parsed_args.task,
+            questionnaire=questionnaire,
+        )
         expected_categories = list(ground_truth.keys())
 
         raw_payload, raw_response = evaluate_with_judge(

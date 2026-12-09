@@ -1,0 +1,123 @@
+<canvas id="myChart" class="bg-white rounded p-2 mt-2" width="400" height="200"></canvas>
+
+<script>
+window.chartTranslations = window.chartTranslations || {};
+window.chartTranslations.valueOrder = ["Nunca", "Raramente", "Algunas veces", "A menudo", "Siempre"];
+window.chartTranslations.valueLabels = {
+    "Nunca": "{{ _('questionnaire.responses.never') }}",
+    "Raramente": "{{ _('questionnaire.responses.rarely') }}",
+    "Algunas veces": "{{ _('questionnaire.responses.sometimes') }}",
+    "A menudo": "{{ _('questionnaire.responses.often') }}",
+    "Siempre": "{{ _('questionnaire.responses.always') }}"
+};
+window.chartTranslations.categoryLabels = {
+    "Agotamiento": "{{ _('scores.burnout') }}",
+    "Deterioro cognitivo": "{{ _('scores.cognitive_deterioration') }}",
+    "Deterioro emocional": "{{ _('scores.emotional_deterioration') }}",
+    "Distancia mental": "{{ _('scores.mental_distance') }}",
+    "Puntuación Total": "{{ _('scores.total') }}"
+};
+</script>
+
+<script>
+var data = JSON.parse('{{ chart_data|tojson }}');
+var categories = [...new Set(data.map(item => item.category))];
+var dates = [...new Set(data.map(item => item.date))];
+var values = [...new Set(data.map(item => item.value))];
+
+const orderedValues = (window.chartTranslations && window.chartTranslations.valueOrder) || ["Nunca", "Raramente", "Algunas veces", "A menudo", "Siempre"];
+const valueLabelMap = (window.chartTranslations && window.chartTranslations.valueLabels) || {};
+const categoryLabelMap = (window.chartTranslations && window.chartTranslations.categoryLabels) || {};
+const valueColors = {
+    "Nunca": "#27B302",         // verde oscuro
+    "Raramente": "#89F03C",     // verde claro
+    "Algunas veces": "#FFC107", // amarillo
+    "A menudo": "#FF8000",      // naranja
+    "Siempre": "#B33202"        // rojo
+};
+// Prepare data for sub-bar charts
+var subChartData = {};
+categories.forEach(function(category) {
+    subChartData[category] = {};
+    dates.forEach(function(date) {
+        subChartData[category][date] = {};
+        values.forEach(function(value) {
+            subChartData[category][date][value] = 0;
+        });
+    });
+});
+
+// Calculate data
+data.forEach(function(item) {
+    subChartData[item.category][item.date][item.value]++;
+});
+
+// Prepare main data
+var myChartData = { labels: categories.map(category => categoryLabelMap[category] || category), datasets: [] };
+
+orderedValues.forEach(function(value) {
+    var dataset = {
+        label: valueLabelMap[value] || value,
+        data: [],
+        backgroundColor: valueColors[value],
+        borderColor: valueColors[value],
+        borderWidth: 0,
+        hoverBackgroundColor: valueColors[value],
+        hoverBorderColor: valueColors[value],
+        barPercentage: 0.5
+    };
+
+    categories.forEach(function(category) {
+        var count = 0;
+        dates.forEach(function(date) {
+            if (subChartData[category][date][value] !== undefined) {
+                count += subChartData[category][date][value];
+            }
+        });
+        dataset.data.push(count);
+    });
+
+    myChartData.datasets.push(dataset);
+});
+
+
+// Create chart
+var ctx = document.getElementById('myChart').getContext('2d');
+var myChart = new Chart(ctx, {
+    type: 'bar',
+    data: myChartData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#666',
+                    font: { family: 'Space Grotesk' }
+                }
+            },
+            tooltip: {
+                backgroundColor: '#333',
+                titleColor: '#fff',
+                bodyColor: '#eee'
+            }
+        },
+        scales: {
+            x: {
+                stacked: true,
+                ticks: { color: '#666', font: { family: 'Space Grotesk' } },
+                grid: { color: '#ddd' }
+            },
+            y: {
+                stacked: true,
+                ticks: { color: '#666', font: { family: 'Space Grotesk' } },
+                grid: { color: '#ddd' }
+            }
+        }
+    }
+});
+
+function getColor(index) {
+    const colors = ["#89F03C", "#27B302", "#FFC107", "#B33202", '#0E8CDE']; // verde claro, verde oscuro, amarillo, rojo
+    return colors[index % colors.length];
+}
+</script>

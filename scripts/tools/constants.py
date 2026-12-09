@@ -26,6 +26,18 @@ BAT_PROFILE_MEANS = {
     "severe": 3.6,
 }
 
+CORE_CATEGORIES = (
+    "exhaustion",
+    "mental_distance",
+    "cognitive_deterioration",
+    "emotional_deterioration",
+)
+
+SECONDARY_SUBSCALE_CATEGORIES = (
+    "psychological_distress",
+    "psychosomatic_complaints",
+)
+
 QUESTIONNAIRE_STRUCTURES = {
     "short": {
         "exhaustion": 3,
@@ -39,18 +51,38 @@ QUESTIONNAIRE_STRUCTURES = {
         "cognitive_deterioration": 5,
         "emotional_deterioration": 5,
         "psychological_distress": 5,
-        "psychosomatic_complaints": 6,
+        "psychosomatic_complaints": 5,
     },
 }
 
-BAT_THRESHOLDS = {
-    "total_score": ((1.00, 1.50), (1.51, 2.35), (2.36, 3.17), (3.18, float("inf"))),
-    "exhaustion": ((1.00, 1.66), (1.67, 2.99), (3.00, 3.99), (4.00, float("inf"))),
-    "mental_distance": ((1.00, 1.00), (1.01, 2.65), (2.66, 3.99), (4.00, float("inf"))),
-    "cognitive_deterioration": ((1.00, 1.66), (1.67, 2.33), (2.34, 3.32), (3.33, float("inf"))),
-    "emotional_deterioration": ((1.00, 1.00), (1.01, 2.00), (2.01, 3.00), (3.01, float("inf"))),
-    "psychological_distress": ((1.00, 1.50), (1.51, 2.35), (2.36, 3.17), (3.18, float("inf"))),
-    "psychosomatic_complaints": ((1.00, 1.50), (1.51, 2.35), (2.36, 3.17), (3.18, float("inf"))),
+# Official Flemish statistical norms from Schaufeli, De Witte, & Desart (2020),
+# Burnout Assessment Tool (BAT) Test Manual v2.0 (N = 1,500):
+# - "short" (BAT-12): Table 69, p. 116
+# - "long" core (BAT-23): Table 60, p. 109
+# - "long" secondary symptoms combined (Sec, 10 items): Table 62, p. 110
+BAT_THRESHOLDS_BY_QUESTIONNAIRE = {
+    "short": {
+        "total_score": ((1.00, 1.50), (1.51, 2.35), (2.36, 3.17), (3.18, float("inf"))),
+        "exhaustion": ((1.00, 1.66), (1.67, 2.99), (3.00, 3.99), (4.00, float("inf"))),
+        "mental_distance": ((1.00, 1.00), (1.01, 2.65), (2.66, 3.99), (4.00, float("inf"))),
+        "cognitive_deterioration": ((1.00, 1.66), (1.67, 2.33), (2.34, 3.32), (3.33, float("inf"))),
+        "emotional_deterioration": ((1.00, 1.00), (1.01, 2.00), (2.01, 3.00), (3.01, float("inf"))),
+    },
+    "long": {
+        "total_score": ((1.00, 1.60), (1.61, 2.40), (2.41, 3.29), (3.30, float("inf"))),
+        "exhaustion": ((1.00, 1.75), (1.76, 2.70), (2.71, 3.74), (3.75, float("inf"))),
+        "mental_distance": ((1.00, 1.20), (1.21, 2.40), (2.41, 3.59), (3.60, float("inf"))),
+        "cognitive_deterioration": ((1.00, 1.80), (1.81, 2.59), (2.60, 3.39), (3.40, float("inf"))),
+        "emotional_deterioration": ((1.00, 1.20), (1.21, 2.19), (2.20, 3.19), (3.20, float("inf"))),
+        "secondary_symptoms": ((1.00, 1.70), (1.71, 2.75), (2.76, 3.50), (3.51, float("inf"))),
+    },
+}
+
+BAT_THRESHOLDS = BAT_THRESHOLDS_BY_QUESTIONNAIRE["long"]
+
+CLASSIFIED_CATEGORIES_BY_QUESTIONNAIRE = {
+    "short": ("total_score", *CORE_CATEGORIES),
+    "long": ("total_score", *CORE_CATEGORIES, "secondary_symptoms"),
 }
 
 INTERNAL_TO_LOCALIZED_CATEGORIES = {
@@ -60,6 +92,7 @@ INTERNAL_TO_LOCALIZED_CATEGORIES = {
         "mental_distance": "distancia_mental",
         "cognitive_deterioration": "deterioro_cognitivo",
         "emotional_deterioration": "deterioro_emocional",
+        "secondary_symptoms": "sintomas_secundarios",
         "psychological_distress": "malestar_psicologico",
         "psychosomatic_complaints": "quejas_psicosomaticas",
     },
@@ -69,15 +102,21 @@ INTERNAL_TO_LOCALIZED_CATEGORIES = {
         "mental_distance": "mental_distance",
         "cognitive_deterioration": "cognitive_deterioration",
         "emotional_deterioration": "emotional_deterioration",
+        "secondary_symptoms": "secondary_symptoms",
         "psychological_distress": "psychological_distress",
         "psychosomatic_complaints": "psychosomatic_complaints",
     },
 }
 
-EXPECTED_CATEGORIES_BY_LANGUAGE = {
-    "es": tuple(INTERNAL_TO_LOCALIZED_CATEGORIES["es"].values()),
-    "en": tuple(INTERNAL_TO_LOCALIZED_CATEGORIES["en"].values()),
+EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE = {
+    q_type: {
+        lang: tuple(INTERNAL_TO_LOCALIZED_CATEGORIES[lang][cat] for cat in cats)
+        for lang in ("es", "en")
+    }
+    for q_type, cats in CLASSIFIED_CATEGORIES_BY_QUESTIONNAIRE.items()
 }
+
+EXPECTED_CATEGORIES_BY_LANGUAGE = EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE["long"]
 # -----------------------------------
 
 DIAG_INPUT_DEFAULT = get_env_str("DIAG_INPUT", "scripts/eval_results/bat_contexts.jsonl")

@@ -1,0 +1,85 @@
+{% extends 'nav.html' %}
+
+{% block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css')}}" />
+    <script>
+        function onAddClick() {
+            const mytable = document.getElementById('emails-table')
+            const email = document.getElementById('email').value;
+            const name = document.getElementById('name').value;
+            const role = document.getElementById('role').value;
+            const gender = document.getElementById('gender').value;
+            const is_doctor = document.getElementById('is_doctor').value;
+            fetch(`/add_email_to_list?email=${email}&name=${name}&role=${role}&gender=${gender}&is_doctor=${is_doctor}`)
+                .then(response => response.text())
+                .then(data => {
+                    mytable.innerHTML = data;
+                });
+        }
+
+        function onDeleteClick(id) {
+            const mytable = document.getElementById('emails-table')
+
+            fetch(`/delete_email?id=${id}`)
+                .then(response => response.text())
+                .then(data => {
+                    mytable.innerHTML = data;
+                });
+        }
+    </script>
+{% endblock %}
+
+{% block content %}
+<div class="table-responsive">
+    <table id="emails-table" class="table table-striped rounded">
+        <thead class="bg-white">
+          <tr>
+            <th>{{ _('corporate.employee_email') }}</th>
+            <th>{{ _('corporate.employee_name') }}</th>
+            <th>{{ _('corporate.rol') }}</th>
+            <th>{{ _('corporate.gender') }}</th>
+            <th>{{ _('corporate.doctor_employee') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for employee in employee_list%}
+          <tr>
+            <td>{{employee.email}}</td>
+            <td>{{employee.name}}</td>
+            <td>{{employee.role}}</td>
+            <td>{{employee.gender}}</td>
+            <td>
+                <button class="delete-btn" onclick="onDeleteClick('{{employee.id}}')">
+                    {{ _('corporate.erase') }}
+                </button>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <td>
+                <input id="email" name="email" type="text" class="form-control" placeholder="{{ _('form.email') }}">
+            </td>
+            <td>
+                <input id="name" name="name" type="text" class="form-control" placeholder="{{ _('form.name') }}">
+            </td>
+            <td>
+                <input id="role" name="role" type="text" class="form-control" placeholder="{{ _('form.rol') }}">
+            </td>
+            <td>
+                <input id="gender" name="gender" type="text" class="form-control" placeholder="{{ _('form.gender') }}">
+            </td>
+            <td>
+                <input id="is_doctor" name="is_doctor" type="text" class="form-control" placeholder="{{ _('form.doctor_employee') }}">
+            </td>
+          </tr>
+        </tbody>
+    </table>
+</div>
+<div class="row">
+    <div class="col-12 d-flex flex-row justify-content-end">
+        <button class="add-button btn btn-primary" onclick="onAddClick()">
+            {{ _('corporate.add') }}
+        </button>
+    </div>
+</div>
+{% endblock %}

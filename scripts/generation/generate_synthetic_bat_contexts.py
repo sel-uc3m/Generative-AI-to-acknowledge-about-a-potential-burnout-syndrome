@@ -11,11 +11,13 @@ if str(PROJECT_ROOT) not in sys.path:
 # Use centralized constants
 from scripts.tools.constants import (
     BAT_PROFILE_MEANS as PROFILE_MEANS,
-    BAT_THRESHOLDS as THRESHOLDS,
+    BAT_THRESHOLDS_BY_QUESTIONNAIRE,
+    CORE_CATEGORIES,
     DIAG_INPUT_DEFAULT,
     EXPECTED_LEVELS_BY_LANGUAGE as LANG_LEVELS,
     INTERNAL_TO_LOCALIZED_CATEGORIES as LANG_CATEGORY_NAMES,
     QUESTIONNAIRE_STRUCTURES as QUESTIONNAIRE_CATEGORIES,
+    SECONDARY_SUBSCALE_CATEGORIES,
 )
 
 """Generate synthetic BAT contexts preserving plausible score distributions."""
@@ -37,21 +39,19 @@ EDGE_CASE_TYPES = (
 
 
 def classify(avg: float, thresholds: tuple, levels: tuple) -> dict:
-    """Return one-hot style level mapping for a BAT average score."""
+    """Return one-hot style level mapping for a rounded BAT average score."""
+    avg_r = round(avg, 2)
     result = {level: "-" for level in levels}
-    if avg < thresholds[0][0]:
-        result[levels[0]] = round(avg, 2)
+    if avg_r <= thresholds[0][1]:
+        result[levels[0]] = avg_r
         return result
-    if thresholds[0][0] <= avg <= thresholds[0][1]:
-        result[levels[0]] = round(avg, 2)
+    if avg_r <= thresholds[1][1]:
+        result[levels[1]] = avg_r
         return result
-    if thresholds[1][0] <= avg <= thresholds[1][1]:
-        result[levels[1]] = round(avg, 2)
+    if avg_r <= thresholds[2][1]:
+        result[levels[2]] = avg_r
         return result
-    if thresholds[2][0] <= avg <= thresholds[2][1]:
-        result[levels[2]] = round(avg, 2)
-        return result
-    result[levels[3]] = round(avg, 2)
+    result[levels[3]] = avg_r
     return result
 
 
@@ -95,34 +95,62 @@ def build_record_from_item_scores(
     profile: str,
     category_item_scores: dict,
 ) -> dict:
-    """Build a BAT-like record from explicit per-category item scores."""
+    """Build a BAT-compliant record from explicit per-category item scores.
+
+    total_score averages strictly the core items (23 for 'long', 12 for 'short').
+    For 'long' (BAT-33), secondary symptoms are scored as a single combined 10-item
+    index (Table 62); individual secondary subscales are kept only as descriptive
+    means in 'scores' without fabricated threshold classifications.
+    """
     category_counts = QUESTIONNAIRE_CATEGORIES[questionnaire]
+    thresholds = BAT_THRESHOLDS_BY_QUESTIONNAIRE[questionnaire]
 
     category_averages = {
         category: round(sum(scores) / len(scores), 2)
         for category, scores in category_item_scores.items()
     }
 
-    all_scores = [score for scores in category_item_scores.values() for score in scores]
-    total_avg = round(sum(all_scores) / len(all_scores), 2)
+    core_scores = [
+        score
+        for category in CORE_CATEGORIES
+        for score in category_item_scores[category]
+    ]
+    total_avg = round(sum(core_scores) / len(core_scores), 2)
 
     levels = LANG_LEVELS[language]
     category_names = LANG_CATEGORY_NAMES[language]
 
     results = {
-        category_names["total_score"]: classify(total_avg, THRESHOLDS["total_score"], levels)
+        category_names["total_score"]: classify(total_avg, thresholds["total_score"], levels)
     }
 
-    for category in category_counts.keys():
+    for category in CORE_CATEGORIES:
         results[category_names[category]] = classify(
             category_averages[category],
-            THRESHOLDS[category],
+            thresholds[category],
             levels,
         )
 
     summary_scores = {category_names["total_score"]: total_avg}
-    for category in category_counts.keys():
+    for category in CORE_CATEGORIES:
         summary_scores[category_names[category]] = category_averages[category]
+
+    if questionnaire == "long":
+        secondary_scores = [
+            score
+            for category in SECONDARY_SUBSCALE_CATEGORIES
+            for score in category_item_scores[category]
+        ]
+        secondary_avg = round(sum(secondary_scores) / len(secondary_scores), 2)
+        results[category_names["secondary_symptoms"]] = classify(
+            secondary_avg,
+            thresholds["secondary_symptoms"],
+            levels,
+        )
+        summary_scores[category_names["secondary_symptoms"]] = secondary_avg
+        for category in SECONDARY_SUBSCALE_CATEGORIES:
+            if category in category_averages:
+                summary_scores[category_names[category]] = category_averages[category]
 
     category_levels = {}
     for category_label, level_map in results.items():

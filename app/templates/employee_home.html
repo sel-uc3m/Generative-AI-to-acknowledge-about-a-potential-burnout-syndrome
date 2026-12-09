@@ -1,0 +1,114 @@
+{% extends 'nav.html' %}
+
+{% block title%}
+    <div class="text-center mt-5">
+        <h1>¡Bienvenido {{ user.username }} a tu panel de empleado!</h1>
+    </div>
+{% endblock %}
+
+{% block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/employee_home.css')}}" />
+{% endblock %}
+
+{% block content %}
+<div class="welcome-container">
+    <p>{{ _('employee_home.fast_access') }}</p>
+
+    <div class="options-grid">
+        <a href="https://openai.com/about/" class="option-card">
+            <div class="card-content">
+                <h2>{{ _('employee_home.my_company') }}</h2>
+                <img src="{{ url_for('static', filename='imgs/company.png')}}" alt="Mi Compañía">
+            </div>
+        </a>
+        <a href="{{ url_for('cuestionario') }}?questionarie=short" class="option-card">
+            <div class="card-content">
+                <h2>{{ _('employee_home.do_questionarie') }}</h2>
+                <img src="{{ url_for('static', filename='imgs/cuestionario.png')}}" alt="Cuestionario">
+            </div>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="option-card">
+            <div class="card-content">
+                <h2>{{ _('employee_home.see_my_dashboard') }}</h2>
+                <img src="{{ url_for('static', filename='imgs/dashboard.png')}}" alt="Dashboard">
+            </div>
+        </a>
+        <a href="{{ url_for('employee_profile') }}" class="option-card">
+            <div class="card-content">
+                <h2>{{  _('employee_home.modify_my_profile') }}</h2>
+                <img src="{{ url_for('static', filename='imgs/profile.png')}}" alt="Perfil">
+            </div>
+        </a>
+    </div>
+
+    <div class="lifestyle-panel">
+        <h2>Consejos para tu bienestar</h2>
+        <div class="lifestyle-grid">
+            <div class="lifestyle-card">
+                <div class="card-text">
+                    <h3>Hidrátate</h3>
+                    <p>Beber suficiente agua ayuda a mantener tu energía y concentración.</p>
+                </div>
+                <div class="card-icon">
+                    <img src="{{ url_for('static', filename='imgs/hidratate.jpg')}}" alt="Hidrátate">
+                </div>
+            </div>
+            <div class="lifestyle-card">
+                <div class="card-text">
+                    <h3>Descansa</h3>
+                    <p>Tomar pausas breves durante el trabajo mejora tu rendimiento.</p>
+                </div>
+                <div class="card-icon">
+                    <img src="{{ url_for('static', filename='imgs/descansa.png')}}" alt="Hidrátate">
+                </div>
+            </div>
+            <div class="lifestyle-card">
+                <div class="card-text">
+                    <h3>Ejercítate</h3>
+                    <p>Un paseo corto o estiramientos pueden reducir el estrés laboral.</p>
+                </div>
+                <div class="card-icon">
+                    <img src="{{ url_for('static', filename='imgs/ejercitate.jpg')}}" alt="Hidrátate">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="promo-panel">
+        <h2>Descubre todas las ventajas de WellSynq!</h2>
+        <div class="promo-banner">
+            <img src="{{ url_for('static', filename='imgs/banner1.jpeg')}}" alt="Banner" id="banner-image">
+        </div>
+    </div>
+    <script>
+        const images = [
+            "{{ url_for('static', filename='imgs/banner1.jpeg')}}",
+            "{{ url_for('static', filename='imgs/banner2.png')}}",
+            "{{ url_for('static', filename='imgs/banner3.jpg')}}"
+        ];
+    
+        let current = 0;
+        const bannerImage = document.getElementById('banner-image');
+    
+        setInterval(() => {
+            // animación de salida
+            bannerImage.style.transform = 'translateX(-100%)';
+    
+            // después de la animación, cambia la imagen y regresa
+            setTimeout(() => {
+                current = (current + 1) % images.length;
+                bannerImage.src = images[current];
+                bannerImage.style.transition = 'none'; // desactiva transición
+                bannerImage.style.transform = 'translateX(100%)'; // coloca la nueva imagen desde la derecha
+    
+                // fuerza reflow
+                void bannerImage.offsetWidth;
+    
+                // vuelve a activar transición y mueve a posición normal
+                bannerImage.style.transition = 'transform 1s ease';
+                bannerImage.style.transform = 'translateX(0)';
+            }, 1000);
+        }, 5000);
+    </script>
+{% endblock %}

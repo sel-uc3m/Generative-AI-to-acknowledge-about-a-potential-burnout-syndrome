@@ -18,6 +18,7 @@ from scripts.tools.constants import (
     DIAG_RETRY_DELAY_SECONDS_DEFAULT,
     DIAG_TEMPERATURE_DEFAULT,
     EXPECTED_CATEGORIES_BY_LANGUAGE,
+    EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE,
     EXPECTED_LEVELS_BY_LANGUAGE,
     RESULTS_DIRNAME,
 )
@@ -40,9 +41,17 @@ def resolve_bat_context(record: dict) -> dict:
     raise ValueError("Record does not contain a valid 'results' dictionary")
 
 
-def validate_bat_context(bat_context: dict, language: str, record_id: int) -> None:
+def validate_bat_context(
+    bat_context: dict,
+    language: str,
+    record_id: int,
+    questionnaire: str = "long",
+) -> None:
     lang = language if language in EXPECTED_CATEGORIES_BY_LANGUAGE else "es"
-    expected_categories = set(EXPECTED_CATEGORIES_BY_LANGUAGE[lang])
+    q_map = EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE.get(
+        questionnaire, EXPECTED_CATEGORIES_BY_QUESTIONNAIRE_AND_LANGUAGE["long"]
+    )
+    expected_categories = set(q_map[lang])
     expected_levels = set(EXPECTED_LEVELS_BY_LANGUAGE[lang])
 
     missing_categories = sorted(expected_categories - set(bat_context.keys()))
@@ -212,7 +221,8 @@ def main() -> None:
 
         bat_context = resolve_bat_context(record)
         language = record.get("language", "es")
-        validate_bat_context(bat_context, language=language, record_id=record_id)
+        questionnaire = record.get("questionnaire", "long")
+        validate_bat_context(bat_context, language=language, record_id=record_id, questionnaire=questionnaire)
 
         generation_started_perf = time.perf_counter()
         recommendations_html = generate_with_retries(

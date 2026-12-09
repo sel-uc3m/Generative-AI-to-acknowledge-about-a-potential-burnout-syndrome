@@ -1,0 +1,238 @@
+greetings:
+  welcome: "Bienvenido"
+  name: "Nombre"
+  email: "Correo Electrónico"
+  password: "Contraseña"
+
+update_employee:
+    employee: "Empleado"
+    doctor: "Doctor"
+    email: "Correo Electrónico del Empleado"
+    name: "Nombre del Empleado"
+    rol: "Rol"
+    gender: "Género"
+    doctor_employee: "Doctor/Empleado"
+    erase: "Borrar"
+
+menu:
+  dashboard: "Dashboard"
+  list_of_employees: "Lista de Empleados"
+  employees_info: "Info. Empleados"
+  questionarie: "Cuestionario"
+  my_profile: "Mi Perfil"
+  my_results: "Mis Resultados"
+  logout: "Cerrar Sesión"
+  login: "Iniciar Sesión"
+
+employee_home:
+  fast_access: "Aquí puedes acceder rápidamente a las funcionalidades principales."
+  my_company: "Mi Compañía"
+  do_questionarie: "Realizar Cuestionario"
+  see_my_dashboard: "Ver Mi Dashboard"
+  modify_my_profile: "Modificar Mi Perfil"
+  tips_for_your_well_being: "Consejos para tu bienestar"
+  hydrate_yourself: "Hidrátate"
+
+my_roles:
+  all: "Todos los roles"
+
+footer:
+  privacy_policy: "Política de Privacidad"
+  support: "Soporte"
+
+corporate:
+  employee_email: "Correo Electrónico del Empleado"
+  employee_name: "Nombre del Empleado"
+  rol: "Rol"
+  gender: "Género"
+  doctor_employee: "Doctor/Empleado"
+  erase: "Borrar"
+  add: "Añadir"
+
+form:
+  email: "Correo Electrónico"
+  name: "Nombre"
+  rol: "Rol"
+  gender: "Género"
+  doctor_employee: "Doctor/Empleado"
+
+charts:
+  low: "bajo"
+  normal: "normal"
+  high: "alto"
+  very_high: "muy alto"
+
+dashboard:
+  answers: "Respuestas"
+  all: "Todo"
+  average: "Promedio"
+  avg_well_being_indicators: "Estos valores muestran los promedios de tus indicadores de bienestar."
+  my_answers: "Mis Respuestas"
+  graph_frequency_of_answers: "Este gráfico muestra la frecuencia de tus respuestas en el tiempo."
+
+my_results:
+  all: "Todos los resultados"
+  latest: "Últimos {count} resultados"
+
+genders:
+  all: "Todos los generos"
+  male: "Masculino"
+  female: "Femenino"
+
+# Puntuaciones y métricas
+scores:
+  total: "Puntuación Total"
+  burnout: "Agotamiento"
+  mental_distance: "Distancia mental"
+  emotional_deterioration: "Deterioro emocional"
+  cognitive_deterioration: "Deterioro cognitivo"
+  secondary_symptoms: "Síntomas Secundarios"
+
+# Autenticación
+auth:
+  email_placeholder: "Introduce tu email"
+  password_placeholder: "Introduce tu contraseña"
+  login: "Iniciar Sesión"
+  no_account: "¿No tienes una cuenta?"
+  register: "Regístrate"
+  email_label: "Correo Electrónico"
+  save: "Guardar"
+
+# Permisos y privacidad
+permissions:
+  doctor_access: "¿Quieres dar acceso a tu informacion al doctor?"
+
+# Navegación y menú
+nav:
+  dashboard: "Dashboard"
+  questionnaire: "Cuestionario"
+  time_remaining: "Tiempo Restante"
+  sign_up: "Regístrate"
+  access_here: "Accede aquí"
+  you_already_have_an_account: "¿Ya tienes cuenta?"
+
+# Resultados
+results:
+  title: "Mis Resultados"
+  category: "Categoría"
+  consulting_with_wellsynq: "Consultando con WellSynq..."
+  chat_with_wellsynq: "Chat con WellSynq:"
+  ask_wellsynq: "Pregúntale a WellSynq:"
+  type_your_message: "Escribe tu mensaje..."
+  send: "Enviar"
+  cannot_contact_with_server: "No se pudo conectar con el servidor."
+  unexpected_error: "Error inesperado."
+  you_label: "Tú"
+  assistant_label: "WellSynq"
+  levels:
+    low: "Bajo"
+    normal: "Normal"
+    high: "Alto"
+    very_high: "Muy Alto"
+
+profile:
+  username_label: "Nombre de usuario"
+  username_placeholder: "Nombre"
+
+# Cuestionario - Opciones de respuesta
+questionnaire:
+  only_answer_once_per_week: "¡Solo puedes responder un cuestionario por semana!"
+  short: "Cuestionario Corto"
+  long: "Cuestionario Largo"
+  finish: "Terminar"
+  thank_you_for_answering: "Gracias por responder. Tus respuestas se han guardado correctamente"
+  responses:
+    never: "Nunca"
+    rarely: "Raramente"
+    sometimes: "A veces"
+    often: "A menudo"
+    always: "Siempre"
+  submitted: "¡Cuestionario enviado!"
+  generating_diagnosis: "Generando diagnóstico..."
+  loading: "Cargando..."
+  answers_saved: "Tus respuestas han sido guardadas correctamente."
+  error_processing: "Ha habido un error procesando los datos. Por favor, inténtalo de nuevo más tarde."
+  network_error: "La respuesta de la red no ha sido correcta"
+  get_recommendations: "Obtener recomendaciones"
+  loading_recommendations: "Cargando recomendaciones..."
+  recommendations_title: "Recomendaciones personalizadas"
+  error_recommendations: "No se pudieron cargar las recomendaciones. Inténtalo de nuevo."
+  export_pdf: "Exportar a PDF"
+  exporting_pdf: "Generando PDF..."
+  pdf_file_name: "Diagnostico"
+  error_export_pdf: "No se pudo generar el PDF. Inténtalo de nuevo."
+
+doctor_employees:
+  see_information: "Ver Información"
+  avg_answers: "Respuestas Promedio"
+  answers: "Respuestas"
+  everything: "Todo"
+  last_x_minutes: "Últimos {count} minutos"
+  last_hour: "Última hora"
+  last_x_hours: "Últimas {count} horas"
+  last_x_days: "Últimos {count} días"
+  last_week: "Última semana"
+  last_month: "Último mes"
+
+questions:
+  categories:
+    burnout: "Agotamiento"
+    mental_distance: "Distancia Mental"
+    emotional_deterioration: "Deterioro Emocional"
+    cognitive_deterioration: "Deterioro Cognitivo"
+    psychological_distress: "Malestar Psicológico"
+    psychosomatic_complaints: "Quejas Psicosomáticas"
+  short:
+    q_1: "En mi trabajo, me siento agotado mentalmente"
+    q_2: "Al final del día de trabajo, me resulta difícil recuperar mi energía"
+    q_3: "Me siento físicamente agotado en mi trabajo"
+    q_4: "Me esfuerzo por encontrar entusiasmo en mi trabajo"
+    q_5: "Siento una fuerte aversión hacia mi trabajo"
+    q_6: "Soy cínico sobre lo que mi trabajo significa para los demás"
+    q_7: "Tengo problemas para mantenerme enfocado en mi trabajo"
+    q_8: "Cuando estoy trabajando, tengo dificultades para concentrarme"
+    q_9: "Cometo errores en mi trabajo, porque tengo mi mente en otras cosas"
+    q_10: "En mi trabajo, me siento incapaz de controlar mis emociones"
+    q_11: "No me reconozco en la forma que reacciono en el trabajo"
+    q_12: "Puedo reaccionar exageradamente sin querer"
+  long:
+      q_1: "En el trabajo, me siento mentalmente agotado."
+      q_2: "Todo lo que hago en el trabajo me exige un gran esfuerzo."
+      q_3: "Después de un día de trabajo, me cuesta recuperar la energía."
+      q_4: "En el trabajo, me siento físicamente agotado."
+      q_5: "Cuando me levanto por la mañana, me falta energía para empezar un nuevo día de trabajo."
+      q_6: "Quiero ser activo en el trabajo, pero por alguna razón no soy capaz."
+      q_7: "Cuando me esfuerzo en el trabajo, me canso rápidamente."
+      q_8: "Al final de mi jornada laboral, me siento mentalmente agotado y vacío."
+      q_9: "Me cuesta encontrar entusiasmo por mi trabajo."
+      q_10: "En el trabajo, no pienso mucho en lo que hago y funciono en piloto automático."
+      q_11: "Siento una fuerte aversión hacia mi trabajo."
+      q_12: "Me siento indiferente hacia mi trabajo."
+      q_13: "Soy cínico sobre lo que mi trabajo significa para los demás."
+      q_14: "En el trabajo, me cuesta mantener la concentración."
+      q_15: "En el trabajo me cuesta pensar con claridad."
+      q_16: "Soy olvidadizo y me distraigo en el trabajo."
+      q_17: "Cuando estoy trabajando, me cuesta concentrarme."
+      q_18: "Cometo errores en mi trabajo porque tengo la mente en otras cosas."
+      q_19: "En el trabajo, siento que no puedo controlar mis emociones."
+      q_20: "No me reconozco en la forma en que reacciono emocionalmente en el trabajo."
+      q_21: "Durante mi trabajo me irrito cuando las cosas no salen como yo quiero."
+      q_22: "Me enfado o me entristezco en el trabajo sin saber por qué."
+      q_23: "En el trabajo puedo reaccionar de forma exagerada sin querer."
+      q_24: "Tengo problemas para conciliar el sueño o permanecer dormido."
+      q_25: "Tiendo a preocuparme."
+      q_26: "Me siento tenso y estresado."
+      q_27: "Me siento ansioso y/o sufro ataques de pánico."
+      q_28: "El ruido y las multitudes me molestan."
+      q_29: "Sufro palpitaciones o dolor en el pecho."
+      q_30: "Sufro molestias estomacales y/o intestinales."
+      q_31: "Sufro dolores de cabeza."
+      q_32: "Sufro dolores musculares, por ejemplo, en el cuello, los hombros o la espalda."
+      q_33: "Me pongo enfermo a menudo."
+
+messages:
+  no_message: "No hay mensajes"
+
+common:
+  loading: "Cargando..."
+  error: "Error"

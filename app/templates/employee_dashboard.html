@@ -1,0 +1,40 @@
+{% extends 'nav.html' %}
+
+{% block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/employee_dashboard.css')}}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/employee_dashboard.js')}}" defer></script>
+{% endblock %}
+
+{% block content %}
+<input id="employee_id" type="text" hidden value="{{current_user.id}}">
+
+<!-- Panel de Promedios -->
+<div class="chart-panel">
+    <h3>{{ _('dashboard.average') }}</h3>
+    <p>{{ _('dashboard.avg_well_being_indicators') }}</p>
+    {% include 'avg_chart.html' %} 
+</div>
+
+<!-- Panel de Mis Respuestas -->
+<div class="chart-panel">
+    <h3>{{ _('dashboard.my_answers') }}</h3>
+    <p>{{ _('dashboard.graph_frequency_of_answers') }}</p>
+
+    <select id="time-select2" class="postbtn">
+        <option value="all-time" selected="selected">{{ _('doctor_employees.everything') }}</option>
+        <option value="last-15mins">{{ _('doctor_employees.last_x_minutes', count=15) }}</option>
+        <option value="last-30mins">{{ _('doctor_employees.last_x_minutes', count=30) }}</option>
+        <option value="last-hour">{{ _('doctor_employees.last_hour') }}</option>
+        <option value="last-24hours">{{ _('doctor_employees.last_x_hours', count=24) }}</option>
+        <option value="last-2days">{{ _('doctor_employees.last_x_days', count=2) }}</option>
+        <option value="last-5days">{{ _('doctor_employees.last_x_days', count=5) }}</option>
+        <option value="last-week">{{ _('doctor_employees.last_week') }}</option>
+        <option value="last-month">{{ _('doctor_employees.last_month') }}</option>
+    </select>
+
+    {% include 'bar_chart.html' %}
+</div>
+{% endblock %}

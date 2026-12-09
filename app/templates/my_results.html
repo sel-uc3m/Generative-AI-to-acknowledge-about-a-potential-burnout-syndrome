@@ -1,0 +1,228 @@
+{% extends 'nav.html' %}
+
+{%block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/my_results.css')}}"/>
+    <script src="{{ url_for('static', filename='js/my_results.js')}}"></script>
+{%endblock%}
+
+{% block content %}
+<div class="table-responsive">
+    <table class="table rounded">
+        <tr>
+            <th></th>
+            <th>{{ _('scores.total') }}</th>
+            <th>{{ _('scores.burnout') }}</th>
+            <th>{{ _('scores.mental_distance') }}</th>
+            <th>{{ _('scores.emotional_deterioration') }}</th>
+            <th>{{ _('scores.cognitive_deterioration') }}</th>
+            {% if questionnaire_type == 'long' %}
+            <th>{{ _('scores.secondary_symptoms') }}</th>
+            {% endif %}
+        </tr>
+        <tr class="low">
+          <td>{{ _('results.levels.low') }}</td>
+          <td>{{ norm_table["low"]["total_score"] }}</td>
+          <td>{{ norm_table["low"]["exhaustion"] }}</td>
+          <td>{{ norm_table["low"]["mental_distance"] }}</td>
+          <td>{{ norm_table["low"]["emotional_deterioration"] }}</td>
+          <td>{{ norm_table["low"]["cognitive_deterioration"] }}</td>
+          {% if questionnaire_type == 'long' %}
+          <td>{{ norm_table["low"]["secondary_symptoms"] }}</td>
+          {% endif %}
+        </tr>
+        <tr class="average">
+          <td>{{ _('results.levels.normal') }}</td>
+          <td>{{ norm_table["normal"]["total_score"] }}</td>
+          <td>{{ norm_table["normal"]["exhaustion"] }}</td>
+          <td>{{ norm_table["normal"]["mental_distance"] }}</td>
+          <td>{{ norm_table["normal"]["emotional_deterioration"] }}</td>
+          <td>{{ norm_table["normal"]["cognitive_deterioration"] }}</td>
+          {% if questionnaire_type == 'long' %}
+          <td>{{ norm_table["normal"]["secondary_symptoms"] }}</td>
+          {% endif %}
+        </tr>
+        <tr class="high">
+          <td>{{ _('results.levels.high') }}</td>
+          <td>{{ norm_table["high"]["total_score"] }}</td>
+          <td>{{ norm_table["high"]["exhaustion"] }}</td>
+          <td>{{ norm_table["high"]["mental_distance"] }}</td>
+          <td>{{ norm_table["high"]["emotional_deterioration"] }}</td>
+          <td>{{ norm_table["high"]["cognitive_deterioration"] }}</td>
+          {% if questionnaire_type == 'long' %}
+          <td>{{ norm_table["high"]["secondary_symptoms"] }}</td>
+          {% endif %}
+        </tr>
+        <tr class="very-high">
+          <td>{{ _('results.levels.very_high') }}</td>
+          <td>{{ norm_table["very_high"]["total_score"] }}</td>
+          <td>{{ norm_table["very_high"]["exhaustion"] }}</td>
+          <td>{{ norm_table["very_high"]["mental_distance"] }}</td>
+          <td>{{ norm_table["very_high"]["emotional_deterioration"] }}</td>
+          <td>{{ norm_table["very_high"]["cognitive_deterioration"] }}</td>
+          {% if questionnaire_type == 'long' %}
+          <td>{{ norm_table["very_high"]["secondary_symptoms"] }}</td>
+          {% endif %}
+        </tr>
+    </table>
+</div>
+
+<br><br>
+<h2 class="text-center">{{ _("results.title") }}</h2>
+<br><br>
+
+<div class="table-responsive">
+    <table class="table rounded" id="myResultsTable">
+      <tr>
+            <th>{{ _('results.category') }}</th>
+            <th>{{ _('results.levels.low') }}</th>
+            <th>{{ _('results.levels.normal') }}</th>
+            <th>{{ _('results.levels.high') }}</th>
+            <th>{{ _('results.levels.very_high') }}</th>
+      </tr>
+      <tr>
+            <td>{{ _('scores.total') }}</td>
+          <td class="low">{{ info_dict["puntuacion_total"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["puntuacion_total"]["normal"] }}</td>
+          <td class="high">{{ info_dict["puntuacion_total"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["puntuacion_total"]["muy_alto"] }}</td>
+      </tr>
+      <tr>
+            <td>{{ _('scores.burnout') }}</td>
+          <td class="low">{{ info_dict["agotamiento"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["agotamiento"]["normal"] }}</td>
+          <td class="high">{{ info_dict["agotamiento"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["agotamiento"]["muy_alto"] }}</td>
+      </tr>
+      <tr>
+            <td>{{ _('scores.mental_distance') }}</td>
+          <td class="low">{{ info_dict["distancia_mental"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["distancia_mental"]["normal"] }}</td>
+          <td class="high">{{ info_dict["distancia_mental"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["distancia_mental"]["muy_alto"] }}</td>
+      </tr>
+      <tr>
+            <td>{{ _('scores.emotional_deterioration') }}</td>
+          <td class="low">{{ info_dict["deterioro_emocional"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["deterioro_emocional"]["normal"] }}</td>
+          <td class="high">{{ info_dict["deterioro_emocional"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["deterioro_emocional"]["muy_alto"] }}</td>
+      </tr>
+      <tr>
+            <td>{{ _('scores.cognitive_deterioration') }}</td>
+          <td class="low">{{ info_dict["deterioro_cognitivo"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["deterioro_cognitivo"]["normal"] }}</td>
+          <td class="high">{{ info_dict["deterioro_cognitivo"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["deterioro_cognitivo"]["muy_alto"] }}</td>
+      </tr>
+      {% if "sintomas_secundarios" in info_dict %}
+      <tr>
+            <td>{{ _('scores.secondary_symptoms') }}</td>
+          <td class="low">{{ info_dict["sintomas_secundarios"]["bajo"] }}</td>
+          <td class="average">{{ info_dict["sintomas_secundarios"]["normal"] }}</td>
+          <td class="high">{{ info_dict["sintomas_secundarios"]["alto"] }}</td>
+          <td class="very-high">{{ info_dict["sintomas_secundarios"]["muy_alto"] }}</td>
+      </tr>
+      {% endif %}
+</table>
+</div>
+
+<br><br>
+
+<form id="chat-form">
+    <div class="row">
+        <div class="col-12 d-flex flex-column align-items-center mt-2 mb-5 d-none" id="spinner_chat_wellsynq">
+            <div class="spinner-border" role="status"></div>
+            <span>{{ _('results.consulting_with_wellsynq') }}</span>
+        </div>
+        <div class="col-12" id="chat">
+            <h4 class="fw-bold">{{ _('results.chat_with_wellsynq')}}</h4>
+            <div id="chat-log" class="bg-white border rounded p-3 chat-container" style="height:500px; overflow:auto;"></div>
+        </div>
+        <div class="form-group col-12">
+            <label for="chat-input" class="control-label fw-bold col-12 my-2">{{ _('results.ask_wellsynq') }}</label>
+            <input id="chat-input" name="chat-input" class="form-control col-12 rounded" type="text" placeholder="{{ _('results.type_your_message') }}" required></input>
+        </div>
+        <div class="form-group col-12 d-flex flex-row justify-content-end py-4">
+            <button type="submit" id="submitBTN" class="btn btn-success btn-rounded ">{{ _('results.send') }}</button>
+        </div>
+    </div>
+</form>
+<div id="chat-container" class="paragraph"></div>
+<script>
+      const log = document.getElementById('chat-log');
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('chat-input');
+
+      function append(role, html) {
+        const wrapper = document.createElement('div');
+
+        wrapper.classList.add(
+            'm-4',
+            'p-3',
+            'text-white',
+            'border',
+            'rounded',
+            (role === "{{ _('results.you_label') }}") ? 'bg-success' : 'bg-secondary',
+            (role === "{{ _('results.you_label') }}") ? 'text-end' : 'text-start',
+        );
+
+        const label = document.createElement('strong');
+        label.classList.add('text-underline');
+        label.textContent = `${role}:`;
+
+        const content = document.createElement('div');
+        content.innerHTML = html;
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(content);
+        log.appendChild(wrapper);
+        log.scrollTop = log.scrollHeight;
+        return content;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const message = input.value.trim();
+        if (!message) return;
+        append("{{ _('results.you_label') }}", message);
+        input.value = '';
+        try {
+          document.getElementById('spinner_chat_wellsynq').classList.remove('d-none');
+
+          const res = await fetch('/send_gpt', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              message,
+              lang: document.documentElement.lang || 'es'
+            })
+          });
+
+          document.getElementById('spinner_chat_wellsynq').classList.add('d-none');
+
+          if (!res.ok) {
+            const errorText = await res.text();
+            append("{{ _('results.assistant_label') }}", errorText || "{{ _('results.unexpected_error') }}");
+            return;
+          }
+
+          const assistantContent = append("{{ _('results.assistant_label') }}", "");
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            assistantContent.innerHTML = buffer;
+            log.scrollTop = log.scrollHeight;
+          }
+        } catch (err) {
+          document.getElementById('spinner_chat_wellsynq').classList.add('d-none');
+          append("{{ _('results.assistant_label') }}", "{{ _('results.cannot_contact_with_server') }}");
+        }
+      });
+    </script>
+{% endblock %}

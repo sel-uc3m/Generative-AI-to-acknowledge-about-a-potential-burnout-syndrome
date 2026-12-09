@@ -1,0 +1,56 @@
+{% extends 'nav.html' %}
+
+{% block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css')}}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css')}}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/employee_info_modal.js')}}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    {% for employee in doctor_employees %}
+        <div class="col-md-4 col-12">
+            <div class="card">
+                <div class="card-header">{{employee.username}}</div>
+                <div class="card-body">
+                    <button onclick="showEmployeeInfo('{{employee.id}}')" id="displayInfoBtn" class="btn btn-primary">
+                        {{ _('doctor_employees.see_information') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div id="employeeInfoModal" class="modal">
+    <div class="modal-content">
+        <span id="closeInfoModal" class="close">&times;</span>
+
+        <h2>{{ _('doctor_employees.avg_answers') }}</h2>
+        <hr><br>
+
+        <canvas id="avgChart" width="300" height="100"></canvas>
+        <hr><br>
+        <hr><br>
+
+        <h2>{{ _('doctor_employees.answers') }}</h2>
+        <hr>
+        <label for="time-select" class="d-none"></label>
+        <select id="time-select" name="time-select" class="postbtn">
+            <option value="all-time" selected="selected">{{ _('doctor_employees.everything') }}</option>
+            <option value="last-15mins">{{ _('doctor_employees.last_x_minutes', count=15) }}</option>
+            <option value="last-30mins">{{ _('doctor_employees.last_x_minutes', count=30) }}</option>
+            <option value="last-hour">{{ _('doctor_employees.last_hour') }}</option>
+            <option value="last-24hours">{{ _('doctor_employees.last_x_hours', count=24) }}</option>
+            <option value="last-2days">{{ _('doctor_employees.last_x_days', count=2) }}</option>
+            <option value="last-5days">{{ _('doctor_employees.last_x_days', count=5) }}</option>
+            <option value="last-week">{{ _('doctor_employees.last__week') }}</option>
+            <option value="last-month">{{ _('doctor_employees.last_month') }}</option>
+        </select>
+
+        {% include 'bar_chart.html' %}
+        <br><br>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'nav.html' %}
+
+{% block headers%}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/table.css')}}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/card.css')}}"/>
+{% endblock %}
+
+{% block content %}
+<input type="checkbox" name="is_doctor" id="is_doctor" class="d-none" placeholder="{{ _('form.doctor_employee') }}" value="{{ 'Doctor' if (user.is_doctor) else 'Employee' }}" hidden checked>
+<div class="row px-4">
+    <div class="form-group py-4">
+        <label for="email" class="control-label col-12 my-1">{{ _("auth.email_label")}} </label>
+        <input id="email" name="email" type="text" class="textInput" placeholder="{{ _('auth.email_placeholder') }}" value="{{user.email}}">
+    </div>
+    <div class="form-group py-4">
+        <label for="name" class="control-label col-12 my-1">{{ _('profile.username_label') }}</label>
+        <input id="name" name="name" type="text" class="textInput" placeholder="{{ _('profile.username_placeholder') }}" value="{{user.username}}">
+    </div>
+    <div class="form-group py-4">
+        <input type="checkbox" name="checkbox" id="checkbox" {{ 'checked' if user.doctor_access else '' }}>
+        <label for="checkbox">{{ _("permissions.doctor_access") }}</label>
+    </div>
+    <div class="form-group col-12 d-flex flex-row justify-content-end py-4">
+        <button type="button" class="btn btn-primary" onclick="updateProfile()">{{ _("auth.save") }}</button>
+    </div>
+</div>
+
+<script>
+function updateProfile() {
+    const message = document.getElementById('flash-message')
+
+    const email = document.getElementById('email').value;
+    const name = document.getElementById('name').value;
+    const checkbox = document.getElementById('checkbox').checked;
+    const is_doctor = document.getElementById('is_doctor').value;
+    fetch(`/updateEmployee?email=${email}&name=${name}&is_doctor=${is_doctor}&checkbox=${checkbox}`)
+      .then(response => response.text())
+      .then(data => {
+        message.innerHTML = data;
+      });
+  }
+</script>
+
+
+
+<div id="flash-message">
+{% with messages = get_flashed_messages(with_categories=true)%}
+{% if messages %}
+  {%  for category, message in messages%}
+  {% if category == 'error' %}
+    <div class="error"  >
+      {{ message }}
+    </div>
+    {% else %}
+    <div class="success" >
+      {{ message }}
+    </div>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% endwith %}
+</div>
+
+{% endblock %}

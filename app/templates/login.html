@@ -1,0 +1,38 @@
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css')}}">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<a href="{{url_for('cuestionario')}}?questionarie=short" class="back-button">
+    <div class="back-arrow"></div>
+</a>
+<div class="form-container">
+    <h1>WellSynq</h1>
+    <form action="/login" method="post" style="display: flex; flex-direction: column; align-items: center;">
+        <input type="text" name="email" placeholder="{{ _('auth.email_placeholder') }}" required>
+        <input type="password" name="password" placeholder="{{ _('auth.password_placeholder') }}" required>
+        <button type="submit">
+            {{ _("auth.login") }}
+        </button>
+    </form>
+    <p>
+        {{ _("auth.no_account") }}
+        <a href="{{url_for('register')}}">
+            {{ _("auth.register") }}
+        </a>
+    </p>
+</div>
+{% with messages = get_flashed_messages(with_categories=true)%}
+{% if messages %}
+  {%  for category, message in messages%}
+  {% if category == 'error' %}
+    <div class="error"  >
+      {{ message }}
+    </div>
+    {% else %}
+    <div class="success" >
+      {{ message }}
+    </div>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% endwith %}
+{% endblock%}
