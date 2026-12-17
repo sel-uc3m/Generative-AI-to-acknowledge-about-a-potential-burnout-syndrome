@@ -68,7 +68,7 @@ def label(rec):
 
 def cfg_name(path):
     b = os.path.basename(path)
-    return b.replace("__judge_gemini3flash.json", "").replace("diag__m_", "")
+    return b.split("__judge_")[0].replace("diag__m_", "")
 
 def analyze_task(task, files):
     print("=" * 78)
