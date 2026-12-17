@@ -13,7 +13,7 @@ WellSynq combines a local-inference Flask web application (`app/`) with an offli
 | `scripts/run_pipeline.py` | Single-command orchestrator for the full evaluation and statistical pipeline. |
 | `scripts/generation/` | Synthetic BAT-33 context generator and Ollama batch generators (diagnosis & recommendations). |
 | `scripts/evaluation/` | Automated LLM-as-a-Judge evaluator (`evaluate_llm_judge_unified.py`), batch runner, and CSV summarizer. |
-| `scripts/analysis/` | Statistical analysis scripts (`metrics.py`, `reanalyze.py`: deterministic verdicts, 95% Wilson CIs, exact McNemar). |
+| `scripts/analysis/` | Statistical analysis & audit scripts (`metrics.py`, `reanalyze.py`, `clinical_risk_audit.py`: deterministic verdicts, SDs, 95% Wilson CIs, exact McNemar, flagged-recommendation breakdown). |
 | `scripts/tools/` | Shared constants (`constants.py`), judge prompts/normalization, violin plot script, and VPS DB migration (`migrate_bat33_db.py`). |
 | `scripts/eval_results/` | **Historical v1 benchmark snapshot** preserved from commit `1117ea5` (generated prior to the BAT-33 scoring update so archived inputs and model/judge JSON outputs remain internally consistent). |
 
@@ -51,26 +51,26 @@ python3 insert_demo_data.py
 python3 main.py
 ```
 
-For production/VPS serving with Gunicorn:
-```bash
-gunicorn -c gunicorn.conf.py wsgi:app
-```
+For production/VPS serving, the app is managed with **PM2** (wrapping `gunicorn -c gunicorn.conf.py wsgi:app`).
 
 ---
 
 ## Running the Evaluation Pipeline
 
-Use `scripts/run_pipeline.py` to execute the entire workflow or specific stages (see [`scripts/README.md`](scripts/README.md) for per-script details):
+Use `scripts/run_pipeline.py` to execute the entire workflow or specific stages (see [`scripts/README.md`](scripts/README.md) for per-script details, or [`RERUN_GUIDE.md`](RERUN_GUIDE.md) for a step-by-step rerun guide mapping each output file to the paper figures and tables):
 
 ```bash
 # Re-run statistical analysis & figures on existing eval_results (no LLM calls, $0):
 python3 scripts/run_pipeline.py --only-analysis
 
-# Smoke test the full pipeline on 5 synthetic records:
-python3 scripts/run_pipeline.py --samples 5 --limit 5
+# Smoke test the full pipeline cleanly on 5 synthetic records:
+python3 scripts/run_pipeline.py --samples 5 --limit 5 --clean
 
-# Full benchmark run (280 representative + 10 edge cases across 3 models x 3 temperatures):
-python3 scripts/run_pipeline.py --samples 280
+# Full fresh BAT-33 benchmark run (clears prior v1 results; 280 representative + 10 edge cases):
+python3 scripts/run_pipeline.py --samples 280 --clean
+
+# Resume an interrupted BAT-33 run without regenerating bat_contexts.jsonl:
+python3 scripts/run_pipeline.py --resume
 ```
 
 ---
@@ -97,4 +97,4 @@ Scoring and classification follow **Schaufeli, De Witte, & Desart (2020), *Burno
    python3 scripts/tools/migrate_bat33_db.py --db app/database.sqlite --dry-run
    python3 scripts/tools/migrate_bat33_db.py --db app/database.sqlite --delete-duplicate-answers
    ```
-3. Restart the Gunicorn / Flask service.
+3. Restart the PM2 service (`pm2 restart Proyecto_Burnout`).
