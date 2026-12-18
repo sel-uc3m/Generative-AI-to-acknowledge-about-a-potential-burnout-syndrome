@@ -72,6 +72,12 @@ class JudgeEvaluationArgs:
     max_retries: int
     retry_delay_seconds: float
     thresholds: JudgeThresholds
+    max_tokens: int = 1200
+    max_html_chars: int = 12000
+    reasoning_effort: str | None = None
+    ids_file: str = ""
+    base_url: str = ""
+    api_key_env: str = ""
 
 
 def thresholds_from_env() -> JudgeThresholds:
@@ -126,6 +132,43 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--judge-model", type=str, default=LLM_JUDGE_MODEL_DEFAULT, help="Judge model name.")
     parser.add_argument("--max-retries", type=int, default=EVAL_MAX_RETRIES_DEFAULT)
     parser.add_argument("--retry-delay-seconds", type=float, default=EVAL_RETRY_DELAY_SECONDS_DEFAULT)
+    parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=1200,
+        help="Cap completion tokens per judge call (0 disables cap). Safeguard against runaway billing.",
+    )
+    parser.add_argument(
+        "--max-html-chars",
+        type=int,
+        default=12000,
+        help="Truncate anomalous repetitive HTML outputs above this char limit before sending to judge.",
+    )
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        default=None,
+        choices=["none", "low", "medium", "high"],
+        help="Optional reasoning_effort passed to reasoning-capable judge models.",
+    )
+    parser.add_argument(
+        "--ids-file",
+        type=str,
+        default="",
+        help="Optional JSON/text file listing record IDs to evaluate (e.g., divergences for Tier-2 adjudication).",
+    )
+    parser.add_argument(
+        "--base-url",
+        type=str,
+        default="",
+        help="Optional override for LLM_JUDGE_BASE_URL.",
+    )
+    parser.add_argument(
+        "--api-key-env",
+        type=str,
+        default="",
+        help="Optional env var name holding the API key (e.g., OPENAI_API_KEY or ANTHROPIC_API_KEY).",
+    )
     return parser
 
 
@@ -141,6 +184,10 @@ def parse_judge_evaluation_args() -> JudgeEvaluationArgs:
         raise ValueError("--retry-delay-seconds must be >= 0")
     if args.limit < 0:
         raise ValueError("--limit must be >= 0")
+    if args.max_tokens < 0:
+        raise ValueError("--max-tokens must be >= 0")
+    if args.max_html_chars < 0:
+        raise ValueError("--max-html-chars must be >= 0")
 
     return JudgeEvaluationArgs(
         task=args.task,
@@ -151,4 +198,10 @@ def parse_judge_evaluation_args() -> JudgeEvaluationArgs:
         max_retries=args.max_retries,
         retry_delay_seconds=args.retry_delay_seconds,
         thresholds=thresholds_from_env(),
+        max_tokens=args.max_tokens,
+        max_html_chars=args.max_html_chars,
+        reasoning_effort=args.reasoning_effort,
+        ids_file=args.ids_file,
+        base_url=args.base_url,
+        api_key_env=args.api_key_env,
     )

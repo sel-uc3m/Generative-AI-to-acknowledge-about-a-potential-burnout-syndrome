@@ -37,14 +37,26 @@ FEATURES = {
 }
 
 MODEL_ORDER = {
-    "Gemma": 1,
-    "Granite": 2,
-    "Ministral": 3,
+    "Gemma 4 E4B": 1,
+    "Qwen 3.5 4B": 2,
+    "Granite 4 Tiny-H": 3,
+    "Gemma 4 26B": 4,
+    "Gemma": 10,
+    "Granite": 11,
+    "Ministral": 12,
 }
 
 
 def detect_model_name(model_token: str) -> str:
     lowered = model_token.lower()
+    if "gemma4" in lowered and "26b" in lowered:
+        return "Gemma 4 26B"
+    if "gemma4" in lowered and "e4b" in lowered:
+        return "Gemma 4 E4B"
+    if "qwen3_5" in lowered or "qwen3.5" in lowered:
+        return "Qwen 3.5 4B" if "4b" in lowered else model_token
+    if "granite4" in lowered and "tiny" in lowered:
+        return "Granite 4 Tiny-H"
     if "gemma" in lowered:
         return "Gemma"
     if "granite" in lowered:
@@ -311,6 +323,10 @@ def generate_csv_for_task(task: str, eval_dir: str = os.path.join("scripts", "ev
     percent_csv = os.path.join(eval_dir, "judge", task, "summary_results_percent.csv")
 
     files = sorted(glob.glob(input_pattern))
+    # Prefer consolidated __judge_panel.json files when present to avoid mixing panel + per-judge rows.
+    panel_files = [f for f in files if "__judge_panel.json" in os.path.basename(f)]
+    if panel_files:
+        files = panel_files
     if not files:
         print(f"[warn] No judge JSON files found for task '{task}' at {input_pattern}")
         return

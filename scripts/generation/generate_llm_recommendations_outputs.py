@@ -74,11 +74,23 @@ def validate_bat_context(
             )
 
 
+def parse_temperature_arg(raw: str) -> tuple[float | None, float | str]:
+    """Parse --temperature accepting either 'native' or a non-negative float."""
+    cleaned = str(raw).strip().lower()
+    if cleaned in {"native", "default", "auto", ""}:
+        return None, "native"
+    value = float(cleaned)
+    if value < 0:
+        raise ValueError("--temperature must be >= 0 or 'native'")
+    return value, value
+
+
 def generate_recommendations_html(
     bat_context: dict,
     language: str,
     model: str,
-    temperature: float,
+    temperature: float | None,
+    metrics_out: dict | None = None,
 ) -> str:
     chunks = []
     for chunk in get_recommendations_diagnosis(
@@ -86,6 +98,7 @@ def generate_recommendations_html(
         language=language,
         model=model,
         temperature=temperature,
+        metrics_out=metrics_out,
     ):
         chunks.append(chunk)
     return "".join(chunks).strip()
@@ -101,17 +114,21 @@ def generate_with_retries(
     language: str,
     record_id: int,
     model: str,
-    temperature: float,
+    temperature: float | None,
     max_retries: int,
     retry_delay_seconds: float,
+    metrics_out: dict | None = None,
 ) -> str:
     service_error_message = get_service_error_message(language)
     for attempt in range(1, max_retries + 1):
+        if metrics_out is not None:
+            metrics_out.clear()
         recommendations_html = generate_recommendations_html(
             bat_context,
             language=language,
             model=model,
             temperature=temperature,
+            metrics_out=metrics_out,
         )
         if recommendations_html and recommendations_html != service_error_message:
             return recommendations_html
@@ -174,9 +191,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--temperature",
-        type=float,
-        default=DIAG_TEMPERATURE_DEFAULT,
-        help="Temperature to use for recommendations generation.",
+        type=str,
+        default="native",
+        help="Sampling temperature (float >= 0) or 'native' for model-recommended sampling.",
     )
     args = parser.parse_args()
 
@@ -184,8 +201,7 @@ def main() -> None:
         raise ValueError("--max-retries must be at least 1")
     if args.retry_delay_seconds < 0:
         raise ValueError("--retry-delay-seconds must be >= 0")
-    if args.temperature < 0:
-        raise ValueError("--temperature must be >= 0")
+    api_temperature, stored_temperature = parse_temperature_arg(args.temperature)
 
     input_path = Path(args.input)
     output_path = build_versioned_output_path(
@@ -194,7 +210,7 @@ def main() -> None:
         default_base_name=DEFAULT_OUTPUT_BASENAME,
         version_tag="m",
         model=compact_model_token(args.model),
-        temperature=args.temperature,
+        temperature=stored_temperature,
     )
 
     records = load_jsonl_file(input_path)
@@ -225,14 +241,16 @@ def main() -> None:
         validate_bat_context(bat_context, language=language, record_id=record_id, questionnaire=questionnaire)
 
         generation_started_perf = time.perf_counter()
+        telemetry: dict = {}
         recommendations_html = generate_with_retries(
             bat_context=bat_context,
             language=language,
             record_id=record_id,
             model=args.model,
-            temperature=args.temperature,
+            temperature=api_temperature,
             max_retries=args.max_retries,
             retry_delay_seconds=args.retry_delay_seconds,
+            metrics_out=telemetry,
         )
         generation_elapsed_seconds = round(time.perf_counter() - generation_started_perf, 6)
 
@@ -244,9 +262,13 @@ def main() -> None:
                 "questionnaire": record.get("questionnaire"),
                 "bat_context": bat_context,
                 "model": args.model,
-                "temperature": args.temperature,
+                "temperature": stored_temperature,
                 "diagnosis_html": recommendations_html,
                 "generation_seconds": generation_elapsed_seconds,
+                "ttft_seconds": telemetry.get("ttft_seconds"),
+                "reasoning_chars": telemetry.get("reasoning_chars", 0),
+                "prompt_tokens": telemetry.get("prompt_tokens"),
+                "completion_tokens": telemetry.get("completion_tokens"),
             }
         )
         processed_durations.append(generation_elapsed_seconds)
@@ -256,8 +278,9 @@ def main() -> None:
         print(
             (
                 f"Processed {index}/{total} "
-                f"(id={record_id}, model={args.model}, temperature={args.temperature}, "
-                f"generation_seconds={generation_elapsed_seconds})"
+                f"(id={record_id}, model={args.model}, temperature={stored_temperature}, "
+                f"generation_seconds={generation_elapsed_seconds}, "
+                f"ttft={telemetry.get('ttft_seconds')}, reasoning_chars={telemetry.get('reasoning_chars', 0)})"
             ),
             flush=True,
         )

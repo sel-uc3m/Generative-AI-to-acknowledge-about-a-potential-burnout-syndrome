@@ -175,17 +175,34 @@ def main():
     print(f"# judge dir: {base}", file=sys.stderr)
     for task, sub in (("diagnosis", "diagnosis"), ("recommendation", "recommendation")):
         files = glob.glob(f"{base}/{sub}/*judge*.json")
+        panel_files = [f for f in files if "__judge_panel.json" in os.path.basename(f)]
+        if panel_files:
+            files = panel_files
         if not files:
             sys.exit(f"error: no *judge*.json under {base}/{sub}")
         store = analyze_task(task, files)
         print("\n   PAIRED (rule-based clinical_risk, same profiles):")
-        names = list(store.keys())
+        names = sorted(store.keys())
         pairs = []
-        for pre in ("gemma3", "granite4_3b", "ministral-3_3b"):
-            cand = [n for n in names if n.startswith(pre)]
+        # Within-model temperature pairs (when multiple temperatures exist)
+        by_model = defaultdict(list)
+        for n in names:
+            m_prefix = n.split("__t_")[0]
+            by_model[m_prefix].append(n)
+        for m_prefix, cand in by_model.items():
             cand.sort()
             for i in range(len(cand) - 1):
                 pairs.append((cand[i], cand[i + 1]))
+        # Cross-model pairs at the same temperature
+        by_temp = defaultdict(list)
+        for n in names:
+            t_suffix = n.split("__t_")[1] if "__t_" in n else "native"
+            by_temp[t_suffix].append(n)
+        for t_suffix, cand in by_temp.items():
+            cand.sort()
+            for i in range(len(cand)):
+                for j in range(i + 1, len(cand)):
+                    pairs.append((cand[i], cand[j]))
         for a, b in pairs:
             paired(store, a, b, task)
 

@@ -100,8 +100,16 @@ def compact_model_token(model: str) -> str:
     return sanitize_for_filename(model)
 
 
-def format_temperature_for_filename(temperature: float) -> str:
-    value = f"{temperature:.6f}".rstrip("0").rstrip(".")
+def format_temperature_for_filename(temperature: Any) -> str:
+    if isinstance(temperature, str):
+        cleaned = temperature.strip().lower()
+        if cleaned in {"native", "default", "auto"}:
+            return "native"
+        try:
+            temperature = float(cleaned)
+        except ValueError:
+            return sanitize_for_filename(cleaned)
+    value = f"{float(temperature):.6f}".rstrip("0").rstrip(".")
     if not value:
         value = "0"
     return value.replace("-", "neg_").replace(".", "_")

@@ -12,9 +12,9 @@ while [[ "$#" -gt 0 ]]; do
     shift
 done
 
-# Configuration: Models and Temperatures to test
-MODELS=("gemma3:4b-it-q4_K_M" "granite4:3b" "ministral-3:3b")
-TEMPERATURES=("0.0" "0.3" "0.5")
+# Configuration: Models and Temperatures to test (model-native sampling)
+MODELS=("gemma4:e4b" "qwen3.5:4b" "granite4:tiny-h" "gemma4:26b")
+TEMPERATURES=("native")
 
 # Optional: Limit records for fast testing (0 for all)
 LIMIT=0

@@ -1,9 +1,11 @@
 import logging
+import re
+import time
 from pathlib import Path
 
 from openai import OpenAI
 
-from scripts.tools.env_utils import get_env_str, load_dotenv_file
+from scripts.tools.env_utils import get_env_int, get_env_str, load_dotenv_file
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +20,86 @@ if base_url:
     client_kwargs["base_url"] = base_url
 
 client = OpenAI(**client_kwargs)
-MODEL = get_env_str("LLM_MODEL", "gemma3:4b-it-q4_K_M")
+MODEL = get_env_str("LLM_MODEL", "gemma4:e4b")
+LLM_NUM_CTX = get_env_int("LLM_NUM_CTX", 4096)
+LLM_NUM_THREAD = get_env_int("LLM_NUM_THREAD", 0)
+
+
+def _ollama_extra_body() -> dict | None:
+    options: dict[str, int] = {}
+    if LLM_NUM_CTX > 0:
+        options["num_ctx"] = LLM_NUM_CTX
+    if LLM_NUM_THREAD > 0:
+        options["num_thread"] = LLM_NUM_THREAD
+    return {"options": options} if options else None
+
+
+class _ThinkTagStripper:
+    """Streaming filter that removes any leaked <think>...</think> blocks from content."""
+
+    def __init__(self) -> None:
+        self._in_think = False
+        self._buf = ""
+        self.stripped_chars = 0
+
+    def feed(self, text: str) -> str:
+        self._buf += text
+        out: list[str] = []
+        while self._buf:
+            if self._in_think:
+                end_idx = self._buf.find("</think>")
+                if end_idx != -1:
+                    self.stripped_chars += end_idx + len("</think>")
+                    self._buf = self._buf[end_idx + len("</think>") :]
+                    self._in_think = False
+                else:
+                    keep = len("</think>") - 1
+                    if len(self._buf) > keep:
+                        self.stripped_chars += len(self._buf) - keep
+                        self._buf = self._buf[-keep:]
+                    break
+            else:
+                start_idx = self._buf.find("<think>")
+                if start_idx != -1:
+                    if start_idx > 0:
+                        out.append(self._buf[:start_idx])
+                    self.stripped_chars += len("<think>")
+                    self._buf = self._buf[start_idx + len("<think>") :]
+                    self._in_think = True
+                else:
+                    keep = len("<think>") - 1
+                    if len(self._buf) > keep:
+                        out.append(self._buf[:-keep])
+                        self._buf = self._buf[-keep:]
+                    break
+        return "".join(out)
+
+    def flush(self) -> str:
+        if self._in_think:
+            self.stripped_chars += len(self._buf)
+            self._buf = ""
+            return ""
+        rem = self._buf
+        self._buf = ""
+        return rem
+
+
+def _extract_reasoning_delta(delta) -> str:
+    for attr in ("reasoning", "reasoning_content"):
+        val = getattr(delta, attr, None)
+        if isinstance(val, str) and val:
+            return val
+    extra = getattr(delta, "model_extra", None)
+    if isinstance(extra, dict):
+        for key in ("reasoning", "reasoning_content"):
+            val = extra.get(key)
+            if isinstance(val, str) and val:
+                return val
+    return ""
+
+
+def _strip_code_fences(text: str) -> str:
+    return re.sub(r"```(?:html)?\s*", "", text, flags=re.IGNORECASE).replace("```", "")
 
 HIGH_LEVEL_KEYS = {
     'es': ('muy_alto', 'alto'),
@@ -220,22 +301,24 @@ def get_llm_diagnosis(
     data_context: dict,
     language: str = 'es',
     model: str | None = None,
-    temperature: float = 0.1,
+    temperature: float | None = 0.1,
+    metrics_out: dict | None = None,
 ):
     """Generate diagnosis from LLM based on questionnaire results with streaming.
-    
+
     Args:
         data_context: Dictionary with questionnaire results.
         language: Language code ('es' or 'en').
         model: Optional model name. Uses default MODEL when None.
-        temperature: Sampling temperature.
-    
+        temperature: Sampling temperature, or None to use model-native sampling.
+        metrics_out: Optional dict populated with latency/token telemetry.
+
     Yields:
         str: Chunks of the diagnosis HTML.
     """
     print(f"Generating LLM diagnosis with data_context: {data_context} and language: {language}", flush=True)
     lang = language if language in PROMPTS else 'es'
-    
+
     # Pre-process data_context to simplify it for the LLM
     simplified_context = "\n".join([f"- {cat}: {_get_active_level(vals)}" for cat, vals in data_context.items()])
 
@@ -246,22 +329,60 @@ def get_llm_diagnosis(
 
     try:
         model_name = model or MODEL
-        stream = client.chat.completions.create(
-            model=model_name,
-            messages=[
+        create_kwargs: dict = {
+            "model": model_name,
+            "messages": [
                 {"role": "system", "content": system_msg},
-                {"role": "user", "content": prompt_input}
+                {"role": "user", "content": prompt_input},
             ],
-            temperature=temperature,
-            stream=True,
-        )
-        
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        if temperature is not None:
+            create_kwargs["temperature"] = temperature
+        extra_body = _ollama_extra_body()
+        if extra_body:
+            create_kwargs["extra_body"] = extra_body
+
+        started = time.perf_counter()
+        ttft_seconds: float | None = None
+        reasoning_chars = 0
+        prompt_tokens: int | None = None
+        completion_tokens: int | None = None
+        stripper = _ThinkTagStripper()
+
+        stream = client.chat.completions.create(**create_kwargs)
+
         for chunk in stream:
-            if chunk.choices[0].delta.content:
-                content = chunk.choices[0].delta.content
-                # Clean code markers if they appear
-                content = content.replace("```html", "").replace("```", "").replace("html", "")
-                yield content
+            usage = getattr(chunk, "usage", None)
+            if usage is not None:
+                prompt_tokens = getattr(usage, "prompt_tokens", prompt_tokens)
+                completion_tokens = getattr(usage, "completion_tokens", completion_tokens)
+            if not getattr(chunk, "choices", None):
+                continue
+            delta = chunk.choices[0].delta
+            r_delta = _extract_reasoning_delta(delta)
+            if r_delta:
+                reasoning_chars += len(r_delta)
+            if delta.content:
+                cleaned = stripper.feed(delta.content)
+                cleaned = _strip_code_fences(cleaned)
+                if cleaned:
+                    if ttft_seconds is None:
+                        ttft_seconds = round(time.perf_counter() - started, 6)
+                    yield cleaned
+
+        tail = _strip_code_fences(stripper.flush())
+        if tail:
+            if ttft_seconds is None:
+                ttft_seconds = round(time.perf_counter() - started, 6)
+            yield tail
+
+        if metrics_out is not None:
+            metrics_out["ttft_seconds"] = ttft_seconds
+            metrics_out["reasoning_chars"] = reasoning_chars + stripper.stripped_chars
+            metrics_out["prompt_tokens"] = prompt_tokens
+            metrics_out["completion_tokens"] = completion_tokens
 
     except Exception as exc:
         logger.exception(f"LLM service error: {exc}")
@@ -272,7 +393,8 @@ def get_recommendations_diagnosis(
     data_context: dict,
     language: str = 'es',
     model: str | None = None,
-    temperature: float = 0.4,
+    temperature: float | None = 0.4,
+    metrics_out: dict | None = None,
 ):
     """Generate recommendations from LLM based on questionnaire results with streaming.
 
@@ -280,7 +402,8 @@ def get_recommendations_diagnosis(
         data_context: Dictionary with questionnaire results.
         language: Language code ('es' or 'en').
         model: Optional model name. Uses default MODEL when None.
-        temperature: Sampling temperature.
+        temperature: Sampling temperature, or None to use model-native sampling.
+        metrics_out: Optional dict populated with latency/token telemetry.
 
     Yields:
         str: Chunks of the recommendations HTML.
@@ -300,22 +423,60 @@ def get_recommendations_diagnosis(
 
     try:
         model_name = model or MODEL
-        stream = client.chat.completions.create(
-            model=model_name,
-            messages=[
+        create_kwargs: dict = {
+            "model": model_name,
+            "messages": [
                 {"role": "system", "content": system_msg},
-                {"role": "user", "content": prompt_input}
+                {"role": "user", "content": prompt_input},
             ],
-            temperature=temperature,
-            stream=True,
-        )
-        
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        if temperature is not None:
+            create_kwargs["temperature"] = temperature
+        extra_body = _ollama_extra_body()
+        if extra_body:
+            create_kwargs["extra_body"] = extra_body
+
+        started = time.perf_counter()
+        ttft_seconds: float | None = None
+        reasoning_chars = 0
+        prompt_tokens: int | None = None
+        completion_tokens: int | None = None
+        stripper = _ThinkTagStripper()
+
+        stream = client.chat.completions.create(**create_kwargs)
+
         for chunk in stream:
-            if chunk.choices[0].delta.content:
-                content = chunk.choices[0].delta.content
-                # Clean code markers if they appear
-                content = content.replace("```html", "").replace("```", "")
-                yield content
+            usage = getattr(chunk, "usage", None)
+            if usage is not None:
+                prompt_tokens = getattr(usage, "prompt_tokens", prompt_tokens)
+                completion_tokens = getattr(usage, "completion_tokens", completion_tokens)
+            if not getattr(chunk, "choices", None):
+                continue
+            delta = chunk.choices[0].delta
+            r_delta = _extract_reasoning_delta(delta)
+            if r_delta:
+                reasoning_chars += len(r_delta)
+            if delta.content:
+                cleaned = stripper.feed(delta.content)
+                cleaned = _strip_code_fences(cleaned)
+                if cleaned:
+                    if ttft_seconds is None:
+                        ttft_seconds = round(time.perf_counter() - started, 6)
+                    yield cleaned
+
+        tail = _strip_code_fences(stripper.flush())
+        if tail:
+            if ttft_seconds is None:
+                ttft_seconds = round(time.perf_counter() - started, 6)
+            yield tail
+
+        if metrics_out is not None:
+            metrics_out["ttft_seconds"] = ttft_seconds
+            metrics_out["reasoning_chars"] = reasoning_chars + stripper.stripped_chars
+            metrics_out["prompt_tokens"] = prompt_tokens
+            metrics_out["completion_tokens"] = completion_tokens
 
     except Exception as exc:
         logger.exception(f"LLM service error: {exc}")

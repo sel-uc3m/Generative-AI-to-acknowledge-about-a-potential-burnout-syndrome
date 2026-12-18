@@ -32,11 +32,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 EVAL_RESULTS_DIR = PROJECT_ROOT / "scripts" / "eval_results"
 
 DEFAULT_MODELS = (
-    "gemma3:4b-it-q4_K_M",
-    "granite4:3b",
-    "ministral-3:3b",
+    "gemma4:e4b",
+    "qwen3.5:4b",
+    "granite4:tiny-h",
+    "gemma4:26b",
 )
-DEFAULT_TEMPERATURES = ("0.0", "0.3", "0.5")
+DEFAULT_TEMPERATURES = ("native",)
 
 
 def run_step(description: str, cmd: list[str]) -> None:

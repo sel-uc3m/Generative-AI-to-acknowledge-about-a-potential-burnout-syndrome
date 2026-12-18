@@ -1,3 +1,4 @@
+import os
 import sys
 import time
 import json
@@ -71,6 +72,21 @@ def extract_ground_truth(
 
     return ground_truth
 
+def _extract_usage_dict(completion) -> dict:
+    usage = getattr(completion, "usage", None)
+    if usage is None:
+        return {}
+    out = {
+        "prompt_tokens": getattr(usage, "prompt_tokens", None),
+        "completion_tokens": getattr(usage, "completion_tokens", None),
+        "total_tokens": getattr(usage, "total_tokens", None),
+    }
+    details = getattr(usage, "completion_tokens_details", None)
+    if details is not None:
+        out["reasoning_tokens"] = getattr(details, "reasoning_tokens", None)
+    return {k: v for k, v in out.items() if v is not None}
+
+
 def evaluate_unified_with_judge(
     client: OpenAI,
     judge_model: str,
@@ -81,16 +97,26 @@ def evaluate_unified_with_judge(
     retry_delay_seconds: float,
     thresholds: JudgeThresholds,
     task: str = "diagnosis",
-) -> dict:
+    max_tokens: int = 1200,
+    max_html_chars: int = 12000,
+    reasoning_effort: str | None = None,
+) -> tuple[dict, dict, bool]:
+    html_truncated = False
+    eval_html = diagnosis_html
+    if max_html_chars > 0 and len(eval_html) > max_html_chars:
+        eval_html = eval_html[:max_html_chars] + "\n<!-- [TRUNCATED: anomalous repetition output] -->"
+        html_truncated = True
+
     system_prompt, user_prompt = build_unified_prompt(
         language=language,
-        diagnosis_html=diagnosis_html,
+        diagnosis_html=eval_html,
         ground_truth=ground_truth,
         thresholds=thresholds,
         task=task
     )
 
-    cache_key = hashlib.md5(f"{judge_model}:{system_prompt}:{user_prompt}".encode('utf-8')).hexdigest()
+    effort_tag = reasoning_effort or "default"
+    cache_key = hashlib.md5(f"{judge_model}:{effort_tag}:{system_prompt}:{user_prompt}".encode('utf-8')).hexdigest()
     cache_dir = PROJECT_ROOT / "scripts" / "eval_results" / ".llm_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache_file = cache_dir / f"{cache_key}.json"
@@ -98,33 +124,60 @@ def evaluate_unified_with_judge(
     if cache_file.exists():
         try:
             with open(cache_file, "r", encoding="utf-8") as f:
-                return json.load(f)
+                cached = json.load(f)
+            if isinstance(cached, dict) and "_payload" in cached:
+                return cached["_payload"], cached.get("_usage", {}), html_truncated
+            return cached, {}, html_truncated
         except Exception:
             pass
 
     last_raw_response = ""
     for attempt in range(1, max_retries + 1):
         try:
-            completion = client.chat.completions.create(
-                model=judge_model,
-                messages=[
+            create_kwargs: dict = {
+                "model": judge_model,
+                "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                temperature=0.0,
-                response_format={"type": "json_object"},
-            )
+                "response_format": {"type": "json_object"},
+            }
+            if reasoning_effort:
+                create_kwargs["reasoning_effort"] = reasoning_effort
+                if reasoning_effort == "none":
+                    create_kwargs["temperature"] = 0.0
+            else:
+                create_kwargs["temperature"] = 0.0
+
+            if max_tokens > 0:
+                create_kwargs["max_tokens"] = max_tokens
+
+            try:
+                completion = client.chat.completions.create(**create_kwargs)
+            except Exception as exc:
+                # Some OpenAI reasoning models require max_completion_tokens / omit temperature
+                msg = str(exc).lower()
+                if "max_tokens" in msg and "max_completion_tokens" in msg:
+                    create_kwargs.pop("max_tokens", None)
+                    create_kwargs["max_completion_tokens"] = max_tokens
+                    completion = client.chat.completions.create(**create_kwargs)
+                elif "temperature" in msg:
+                    create_kwargs.pop("temperature", None)
+                    completion = client.chat.completions.create(**create_kwargs)
+                else:
+                    raise
 
             raw_response = completion.choices[0].message.content or ""
             last_raw_response = raw_response
+            usage_dict = _extract_usage_dict(completion)
 
             payload = extract_json_object(raw_response)
             if not isinstance(payload, dict):
                 raise ValueError("Judge output JSON root must be an object")
 
             with open(cache_file, "w", encoding="utf-8") as f:
-                json.dump(payload, f)
-            return payload
+                json.dump({"_payload": payload, "_usage": usage_dict}, f)
+            return payload, usage_dict, html_truncated
 
         except Exception as e:
             if attempt == max_retries:
@@ -224,16 +277,42 @@ def summarize_results(records: list[dict], task: str = "diagnosis") -> dict:
             "judge_rule_agreement_rate": round(agreement_count / total, 4),
         }
 
-def build_client() -> OpenAI:
-    api_key = LLM_JUDGE_API_KEY
+def build_client(base_url_override: str = "", api_key_env: str = "") -> OpenAI:
+    api_key = os.getenv(api_key_env, "").strip() if api_key_env else LLM_JUDGE_API_KEY
     if not api_key:
-        raise ValueError("Missing API key for LLM Judge. Set LLM_JUDGE_API_KEY")
-    base_url = LLM_JUDGE_BASE_URL
+        env_hint = api_key_env or "LLM_JUDGE_API_KEY"
+        raise ValueError(f"Missing API key for LLM Judge. Set {env_hint}")
+    base_url = base_url_override.strip() or LLM_JUDGE_BASE_URL
 
     client_kwargs = {"api_key": api_key}
     if base_url:
         client_kwargs["base_url"] = base_url
     return OpenAI(**client_kwargs)
+
+
+def load_ids_filter(ids_file: str) -> set | None:
+    if not ids_file:
+        return None
+    p = Path(ids_file)
+    if not p.exists():
+        raise FileNotFoundError(f"IDs filter file not found: {p}")
+    text = p.read_text(encoding="utf-8").strip()
+    if not text:
+        return set()
+    if p.suffix.lower() == ".json":
+        data = json.loads(text)
+        if isinstance(data, list):
+            return set(data)
+        if isinstance(data, dict) and isinstance(data.get("ids"), list):
+            return set(data["ids"])
+        raise ValueError(f"Unsupported JSON format in {p}; expected list or {{'ids': [...]}}")
+    ids = set()
+    for line in text.splitlines():
+        token = line.strip()
+        if not token:
+            continue
+        ids.add(int(token) if token.isdigit() else token)
+    return ids
 
 def resolve_output_path(parsed_args) -> Path:
     if parsed_args.output_path:
@@ -306,14 +385,23 @@ def main() -> None:
 
     output_path = resolve_output_path(parsed_args)
     input_records = load_input_records(input_path=input_path, limit=parsed_args.limit)
+    ids_filter = load_ids_filter(parsed_args.ids_file)
+    if ids_filter is not None:
+        input_records = [r for r in input_records if r.get("id") in ids_filter]
+        print(f"Filtered to {len(input_records)} record(s) via {parsed_args.ids_file}", flush=True)
+
     output_records = load_existing_output_records(output_path)
     processed_ids = {item.get("id") for item in output_records}
-    client = build_client()
+    client = build_client(
+        base_url_override=parsed_args.base_url,
+        api_key_env=parsed_args.api_key_env,
+    )
 
     total = len(input_records)
     print(f"Loaded {len(output_records)} existing evaluations from {output_path}", flush=True)
 
     file_lock = threading.Lock()
+    token_totals = {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "calls": 0}
 
     def process_record(index, record):
         record_id = record.get("id", index)
@@ -330,7 +418,7 @@ def main() -> None:
         )
         expected_categories = list(ground_truth.keys())
 
-        raw_payload = evaluate_unified_with_judge(
+        raw_payload, usage_dict, html_truncated = evaluate_unified_with_judge(
             client=client,
             judge_model=parsed_args.judge_model,
             language=language,
@@ -340,6 +428,9 @@ def main() -> None:
             retry_delay_seconds=parsed_args.retry_delay_seconds,
             thresholds=thresholds,
             task=parsed_args.task,
+            max_tokens=parsed_args.max_tokens,
+            max_html_chars=parsed_args.max_html_chars,
+            reasoning_effort=parsed_args.reasoning_effort,
         )
 
         normalized = normalize_judge_payload(
@@ -350,12 +441,17 @@ def main() -> None:
         )
 
         with file_lock:
+            token_totals["calls"] += 1
+            for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens"):
+                token_totals[k] += int(usage_dict.get(k, 0) or 0)
             output_records.append(
                 {
                     "id": record_id,
                     "profile": record.get("profile"),
                     "questionnaire": record.get("questionnaire"),
                     "generation_seconds": record.get("generation_seconds"),
+                    "html_truncated": html_truncated,
+                    "judge_usage": usage_dict,
                     "judge_evaluation": normalized,
                     "ground_truth": ground_truth,
                 }
@@ -375,7 +471,8 @@ def main() -> None:
                 (
                     f"Evaluated {len(processed_ids)}/{total} (id={record_id}, "
                     f"judge_label={normalized['final_verdict']['judge_label']}, "
-                    f"rule_label={normalized['final_verdict']['rule_based_label']})"
+                    f"rule_label={normalized['final_verdict']['rule_based_label']}, "
+                    f"tokens={usage_dict})"
                 ),
                 flush=True,
             )
@@ -394,6 +491,14 @@ def main() -> None:
     )
     write_json_file(output_path, final_payload)
     print(f"Saved {len(output_records)} judge evaluations to {output_path}", flush=True)
+    if token_totals["calls"] > 0:
+        print(
+            f"Token usage summary ({token_totals['calls']} calls): "
+            f"prompt={token_totals['prompt_tokens']}, "
+            f"completion={token_totals['completion_tokens']}, "
+            f"reasoning={token_totals['reasoning_tokens']}",
+            flush=True,
+        )
 
 if __name__ == "__main__":
     main()
