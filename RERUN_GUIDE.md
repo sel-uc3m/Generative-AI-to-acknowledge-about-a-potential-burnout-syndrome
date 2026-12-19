@@ -36,9 +36,10 @@ First, validate with a quick 5-record smoke test (generation only, `$0` API cost
 ```bash
 python3 scripts/run_pipeline.py --samples 5 --limit 5 --clean --skip-judge --skip-analysis
 ```
-Then launch the full 280-profile + 10-edge-case generation inside `tmux`:
+Then launch the full 280-profile + 10-edge-case generation inside `tmux` (official `non-thinking` mode `LLM_REASONING_EFFORT=none` for interactive CPU-only latency, `LLM_NUM_CTX=8192`, `LLM_NUM_THREAD=8`):
 ```bash
-python3 scripts/run_pipeline.py --samples 280 --clean --skip-judge --skip-analysis
+LLM_REASONING_EFFORT=none LLM_NUM_CTX=8192 LLM_NUM_THREAD=8 \
+  python3 scripts/run_pipeline.py --samples 280 --clean --skip-judge --skip-analysis
 ```
 - If interrupted mid-way, resume cleanly without regenerating `bat_contexts.jsonl`:
   ```bash

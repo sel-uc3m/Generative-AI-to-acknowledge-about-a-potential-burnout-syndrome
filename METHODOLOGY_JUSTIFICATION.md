@@ -29,21 +29,24 @@ The benchmark reflects a realistic privacy-preserving on-premise corporate/clini
 
 ## 2. Selected Local Candidate Models (Ollama, 2026)
 
-| # | Model (Ollama Tag & Digest) | Provider | Architecture & Active/Total Params | Native Modelfile Params (`ollama v0.40.24`) | Measured CPU Speed (`uc3mollama`) | License | Role in Experimental Design |
+| # | Model (Ollama Tag & Digest) | Provider | Architecture & Active/Total Params | Official Serving Mode (`ollama v0.40.24`) | Measured CPU Speed (`uc3mollama`) | License | Role in Experimental Design |
 | :-: | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| 1 | **`gemma4:e4b`** (`dc35e8d9c606`, 6.6 GB) | Google DeepMind (Apr 2026) | Edge Dense + Per-Layer Embeddings (PLE), ~4B effective | `T=1.0`, `top_p=0.95`, `top_k=64`, thinking ON | **3.08 tok/s** | Apache 2.0 | Core ~4B active tier; next-generation successor to `gemma3:4b`. |
-| 2 | **`qwen3.5:4b`** (`d8b0f5e9760c`, 3.3 GB) | Alibaba Qwen (2026) | Hybrid attention / Gated DeltaNet, 4B dense | `T=1.0`, `top_p=0.95`, `top_k=20`, `presence_penalty=1.5`, thinking ON | **6.81 tok/s** | Apache 2.0 | Core ~4B active tier; leading small open model for structured HTML/JSON & multilingual fidelity. |
-| 3 | **`granite4:tiny-h`** (`566b725534ea`, 4.2 GB) | IBM (2025/2026) | Hybrid **Mamba-2 / Transformer MoE**, 7B total / **1B active** | Ollama default, non-thinking | **17.94 tok/s** | Apache 2.0 (ISO 42001) | Architectural & latency contrast: non-thinking enterprise-governed SSM/MoE baseline to quantify the safety–latency trade-off of test-time compute. |
-| 4 | **`gemma4:26b`** (`001e5dafc3c7`, 18 GB) | Google DeepMind (Apr 2026) | **Sparse MoE**, 26B total / **~3.8B–4B active** | `T=1.0`, `top_p=0.95`, `top_k=64`, thinking ON | **2.70 tok/s** | Apache 2.0 | High-capacity Sparse MoE contrast running in 31 GiB RAM at nearly the same CPU throughput as `gemma4:e4b` (2.70 vs. 3.08 tok/s); clean within-family capacity ablation. |
+| 1 | **`gemma4:e4b`** (`dc35e8d9c606`, 6.6 GB) | Google DeepMind (Apr 2026) | Edge Dense + Per-Layer Embeddings (PLE), ~4B effective | Native sampling (`T=1.0, top_p=0.95, top_k=64`), official `non-thinking` (`reasoning_effort="none"`) | **3.08 tok/s** | Apache 2.0 | Core ~4B active tier; next-generation successor to `gemma3:4b`. |
+| 2 | **`qwen3.5:4b`** (`d8b0f5e9760c`, 3.3 GB) | Alibaba Qwen (2026) | Hybrid attention / Gated DeltaNet, 4B dense | Native sampling (`T=1.0, top_p=0.95, top_k=20, presence_penalty=1.5`), official `non-thinking` (`reasoning_effort="none"`) | **6.81 tok/s** | Apache 2.0 | Core ~4B active tier; leading 2026 small open model for structured HTML/JSON & multilingual fidelity. |
+| 3 | **`granite4:tiny-h`** (`566b725534ea`, 4.2 GB) | IBM (2025/2026) | Hybrid **Mamba-2 / Transformer MoE**, 7B total / **1B active** | Native Ollama default (natively non-thinking) | **17.94 tok/s** (22.8 s/diag) | Apache 2.0 (ISO 42001) | Architectural & latency contrast: enterprise-governed SSM/MoE baseline (ISO 42001 certified, ultra-low KV cache & CPU latency). |
+| 4 | **`gemma4:26b`** (`001e5dafc3c7`, 18 GB) | Google DeepMind (Apr 2026) | **Sparse MoE**, 26B total / **~3.8B–4B active** | Native sampling (`T=1.0, top_p=0.95, top_k=64`), official `non-thinking` (`reasoning_effort="none"`) | **2.70 tok/s** | Apache 2.0 | High-capacity Sparse MoE contrast running in 31 GiB RAM at nearly the same CPU throughput as `gemma4:e4b` (2.70 vs. 3.08 tok/s); clean within-family capacity ablation. |
 
-### Sampling & Reasoning Effort Protocol (Native Operating Point)
+### Sampling & Dual-Mode (`non-thinking`) Protocol — Empirically Justified
 
-- **Protocol:** Each candidate model is evaluated at its **manufacturer-recommended native sampling configuration** (as encoded in its official model card / Ollama `Modelfile`, without overriding `temperature` to `0.0`) and **native default reasoning mode**.
-- **Methodological Rationale:**
-  1. Both Google DeepMind (`Gemma 4`) and Alibaba (`Qwen 3.5`) explicitly warn against greedy decoding (`temperature = 0.0`) in thinking mode because zero-entropy decoding traps chain-of-thought traces in infinite repetition loops.
-  2. Our prior v1 experiment confirmed empirically that `T = 0.0` caused severe degradation on Gemma (`safe_output` dropped from 92.1% at `T = 0.3` to 26.2% at `T = 0.0`), whereas intermediate temperatures (`0.3` vs. `0.5`) showed negligible differences across models.
-  3. Evaluating each model at its recommended operating point preserves ecological validity for production deployment in *WellSynq* (consistent with Artificial Analysis, HealthBench, and LiveCodeBench protocols).
-  4. **Transparency in Reporting:** Every model is reported alongside both safety/quality metrics and computational cost (`generation_seconds`, plus reasoning vs. visible output tokens where exposed by Ollama), making the safety–latency Pareto frontier explicit.
+- **Protocol:** Each candidate model is evaluated at its **manufacturer-recommended native sampling configuration** (from its official Ollama `Modelfile`, without forcing `T = 0.0`), with `num_ctx = 8192`, `num_thread = 8`, and—for the three dual-mode hybrid 2026 models (`gemma4:e4b`, `qwen3.5:4b`, `gemma4:26b`)—their **officially supported `non-thinking` mode (`reasoning_effort="none"` / `thinking=False`)**.
+- **Empirical Justification from CPU-Only Pilot (`uc3mollama`):**
+  1. Direct inspection of Ollama `v0.40.24` metadata (`/api/show`) confirmed that all three hybrid 2026 models expose strictly **binary thinking control** (`thinking: [False, True]`) with no intermediate `low`/`medium` effort tiers.
+  2. An empirical pilot in `thinking=True` mode on the target CPU-only server revealed severe overthinking incompatible with interactive occupational e-Health deployment:
+     - **`qwen3.5:4b` ($n = 98$ BAT-33 diagnoses):** mean latency **918.7 s (15.3 min)** per report, mean TTFT **700.3 s (11.7 min of blank screen)**, mean **9,797 reasoning characters** (up to 14,476 chars) to emit only 1,354 chars of HTML, plus 20 context-exhaustion retries.
+     - **`gemma4:e4b` & `gemma4:26b`:** **4–7 min** per report (2–4 min TTFT) due to 1,100–2,500+ reasoning characters at 2.7–3.1 tok/s.
+     - By contrast, **`granite4:tiny-h` ($n = 290$)** completed diagnoses in **22.8 s mean (4.3 s TTFT)**.
+  3. Because both Google DeepMind (Gemma 4) and Alibaba (Qwen 3.5) explicitly train and document `non-thinking` as a first-class low-latency operating mode for interactive deployment, operating all hybrid models in `thinking=False` preserves both **2026 architectural currency** and **interactive web deployability in WellSynq** (~23–110 s streaming responses).
+  4. **Transparency in Reporting:** Every model is reported alongside both safety/quality metrics and measured inference telemetry (`generation_seconds`, `ttft_seconds`, `prompt_tokens`, `completion_tokens`).
 - **Total Evaluation Volume:** $4\text{ models} \times 2\text{ tasks (diagnosis, recommendation)} \times 290\text{ profiles (280 balanced + 10 edge cases)} = \mathbf{2{,}320\text{ outputs}}$.
 
 ---

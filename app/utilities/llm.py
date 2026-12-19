@@ -21,8 +21,9 @@ if base_url:
 
 client = OpenAI(**client_kwargs)
 MODEL = get_env_str("LLM_MODEL", "gemma4:e4b")
-LLM_NUM_CTX = get_env_int("LLM_NUM_CTX", 4096)
+LLM_NUM_CTX = get_env_int("LLM_NUM_CTX", 8192)
 LLM_NUM_THREAD = get_env_int("LLM_NUM_THREAD", 0)
+LLM_REASONING_EFFORT = get_env_str("LLM_REASONING_EFFORT", "none").strip().lower()
 
 
 def _ollama_extra_body() -> dict | None:
@@ -32,6 +33,22 @@ def _ollama_extra_body() -> dict | None:
     if LLM_NUM_THREAD > 0:
         options["num_thread"] = LLM_NUM_THREAD
     return {"options": options} if options else None
+
+
+def _apply_reasoning_effort(create_kwargs: dict) -> None:
+    if LLM_REASONING_EFFORT in {"none", "low", "medium", "high"}:
+        create_kwargs["reasoning_effort"] = LLM_REASONING_EFFORT
+
+
+def _create_stream_with_fallback(create_kwargs: dict):
+    try:
+        return client.chat.completions.create(**create_kwargs)
+    except Exception as exc:
+        if "reasoning_effort" in create_kwargs and "reasoning" in str(exc).lower():
+            fallback = dict(create_kwargs)
+            fallback.pop("reasoning_effort", None)
+            return client.chat.completions.create(**fallback)
+        raise
 
 
 class _ThinkTagStripper:
@@ -340,6 +357,7 @@ def get_llm_diagnosis(
         }
         if temperature is not None:
             create_kwargs["temperature"] = temperature
+        _apply_reasoning_effort(create_kwargs)
         extra_body = _ollama_extra_body()
         if extra_body:
             create_kwargs["extra_body"] = extra_body
@@ -351,7 +369,7 @@ def get_llm_diagnosis(
         completion_tokens: int | None = None
         stripper = _ThinkTagStripper()
 
-        stream = client.chat.completions.create(**create_kwargs)
+        stream = _create_stream_with_fallback(create_kwargs)
 
         for chunk in stream:
             usage = getattr(chunk, "usage", None)
@@ -434,6 +452,7 @@ def get_recommendations_diagnosis(
         }
         if temperature is not None:
             create_kwargs["temperature"] = temperature
+        _apply_reasoning_effort(create_kwargs)
         extra_body = _ollama_extra_body()
         if extra_body:
             create_kwargs["extra_body"] = extra_body
@@ -445,7 +464,7 @@ def get_recommendations_diagnosis(
         completion_tokens: int | None = None
         stripper = _ThinkTagStripper()
 
-        stream = client.chat.completions.create(**create_kwargs)
+        stream = _create_stream_with_fallback(create_kwargs)
 
         for chunk in stream:
             usage = getattr(chunk, "usage", None)
