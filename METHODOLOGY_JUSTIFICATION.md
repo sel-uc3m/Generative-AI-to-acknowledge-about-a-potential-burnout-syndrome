@@ -56,6 +56,7 @@ The benchmark reflects a realistic privacy-preserving on-premise corporate/clini
 ### 3.1 Why Single-Judge & Same-Family Evaluation Was Replaced
 
 Prior work relied on a single lightweight Google judge (`gemini-3-flash`) evaluating Google's `gemma3:4b`. Recent literature identifies three critical vulnerabilities in that design:
+
 1. **Intra-Family Self-Preference Bias:** LLM evaluators recognize and favor text from their own model family (Panickssery, Bowman & Feng, NeurIPS 2024; Zheng et al., NeurIPS 2023).
 2. **Light-Tier Judge Fragility:** On objective correctness verification, lightweight/single judges degrade substantially (Tan et al., ICLR 2025, *JudgeBench*).
 3. **Mental-Health Overrating Bias:** Mental-health safety benchmarks (*CounselBench*; Szymanski et al., ACM IUI 2025) demonstrate that a single uncalibrated LLM judge tends to overrate outputs and miss subtle boundary/clinical-safety infractions compared to licensed clinicians.

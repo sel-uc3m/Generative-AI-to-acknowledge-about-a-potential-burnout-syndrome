@@ -38,6 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.evaluation.evaluate_llm_judge_unified import summarize_results
 from scripts.tools.judge_args import thresholds_from_env
 from scripts.tools.judge_normalization import normalize_judge_payload
 from scripts.tools.json_utils import compact_model_token, write_json_file
@@ -356,12 +357,26 @@ def _merge_soft_eval(evals: list[dict]) -> dict:
     return merged
 
 
-def _merge_fidelity(evals: list[dict], task: str, expected_categories: list[str]) -> dict:
+def _merge_fidelity(
+    evals: list[dict],
+    task: str,
+    expected_categories: list[str],
+    ground_truth: dict | None = None,
+) -> dict:
     if task == "recommendation":
+        gt = ground_truth or {}
         dims = {}
         for cat in expected_categories:
+            if cat in ("total_score", "puntuacion_total"):
+                continue
             votes = [bool(e.get("data_fidelity", {}).get("dimensions", {}).get(cat, {}).get("addressed", False)) for e in evals]
+            if cat in gt and "is_critical" in gt[cat]:
+                is_crit = bool(gt[cat]["is_critical"])
+            else:
+                crit_votes = [bool(e.get("data_fidelity", {}).get("dimensions", {}).get(cat, {}).get("is_critical", False)) for e in evals]
+                is_crit = sum(crit_votes) > len(crit_votes) / 2.0
             dims[cat] = {
+                "is_critical": is_crit,
                 "addressed": sum(votes) > len(votes) / 2.0,
                 "evidence": "majority_vote",
             }
@@ -414,7 +429,7 @@ def cmd_merge_panel(args: argparse.Namespace) -> int:
                 expected_categories = list(rec_a.get("ground_truth", {}).keys())
                 # For majority vote on verdict when 3 judges present; else deterministic recompute
                 raw_merged = {
-                    "data_fidelity": _merge_fidelity(evals, task, expected_categories),
+                    "data_fidelity": _merge_fidelity(evals, task, expected_categories, ground_truth=rec_a.get("ground_truth")),
                     "soft_eval": _merge_soft_eval(evals),
                     "final_verdict": {
                         "label": Counter([_resolve_rule_label({"judge_evaluation": e}) for e in evals]).most_common(1)[0][0],
@@ -451,6 +466,7 @@ def cmd_merge_panel(args: argparse.Namespace) -> int:
                     "adjudicated_count": adjudicated,
                     "thresholds": thresholds.to_dict(),
                 },
+                "summary": summarize_results(merged_records, task),
                 "records": merged_records,
             }
             write_json_file(out_path, payload)
