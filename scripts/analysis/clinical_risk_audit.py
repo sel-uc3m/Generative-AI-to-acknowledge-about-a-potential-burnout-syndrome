@@ -160,7 +160,9 @@ def main() -> None:
     args = parser.parse_args()
 
     eval_dir = Path(args.eval_dir)
-    judge_files = sorted(Path(p) for p in glob.glob(str(eval_dir / "judge" / "recommendation" / "*judge*.json")))
+    all_candidates = sorted(Path(p) for p in glob.glob(str(eval_dir / "judge" / "recommendation" / "*judge*.json")))
+    panel_files = [p for p in all_candidates if p.name.endswith("__judge_panel.json")]
+    judge_files = panel_files if panel_files else all_candidates
     if not judge_files:
         raise SystemExit(f"error: no recommendation judge JSON files found under {eval_dir / 'judge' / 'recommendation'}")
 
