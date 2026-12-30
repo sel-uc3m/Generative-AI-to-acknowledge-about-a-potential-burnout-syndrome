@@ -74,7 +74,7 @@ MODEL_PRICING_STD: dict[str, tuple[float, float]] = {
     "gpt-6.1-sol": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (3.00, 15.00),
-    "claude-sonnet-5-6": (3.00, 15.00),
+    "claude-sonnet-5-6": (2.00, 10.00),
 }
 
 
